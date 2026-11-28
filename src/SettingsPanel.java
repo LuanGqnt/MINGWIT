@@ -10,7 +10,6 @@ public class SettingsPanel extends JPanel {
     private final JToggleButton masterButton;
     private final JToggleButton musicButton;
     private final JToggleButton sfxButton;
-    private final JToggleButton muteButton;
 
     private String returnScene = "MENU";
 
@@ -39,12 +38,10 @@ public class SettingsPanel extends JPanel {
         masterButton = createToggleButton();
         musicButton = createToggleButton();
         sfxButton = createToggleButton();
-        muteButton = createToggleButton();
 
         addToggleRow(form, 0, "Master Volume", masterButton);
         addToggleRow(form, 1, "Music", musicButton);
         addToggleRow(form, 2, "Sound Effects", sfxButton);
-        addToggleRow(form, 3, "Mute All", muteButton);
 
         JButton resetButton = createButton("Reset to Default", new Color(120, 144, 156));
         GridBagConstraints resetConstraints = new GridBagConstraints();
@@ -73,11 +70,6 @@ public class SettingsPanel extends JPanel {
             }
         });
 
-        muteButton.addActionListener(e -> {
-            SoundManager.setMuted(muteButton.isSelected());
-            updateToggleAppearance(muteButton);
-        });
-
         resetButton.addActionListener(e -> {
             SoundManager.resetToDefaults();
             loadFromSoundManager();
@@ -96,12 +88,10 @@ public class SettingsPanel extends JPanel {
         masterButton.setSelected(SoundManager.getMasterVolume() > 0);
         musicButton.setSelected(SoundManager.getMusicVolume() > 0);
         sfxButton.setSelected(SoundManager.getSfxVolume() > 0);
-        muteButton.setSelected(SoundManager.isMuted());
 
         updateToggleAppearance(masterButton);
         updateToggleAppearance(musicButton);
         updateToggleAppearance(sfxButton);
-        updateToggleAppearance(muteButton);
     }
 
     private JToggleButton createToggleButton() {

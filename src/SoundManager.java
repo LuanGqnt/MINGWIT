@@ -11,6 +11,7 @@ public class SoundManager {
 
     private static Clip musicClip;
 
+    private static float baseMusicVolumeDb = 0f;
     private static int masterVolume = 100;
     private static int musicVolume = 100;
     private static int sfxVolume = 100;
@@ -101,6 +102,8 @@ public class SoundManager {
     public static void playMusic(String resourcePath, float volumeDb) {
         stopMusic();
 
+        baseMusicVolumeDb = volumeDb;
+
         if (muted || masterVolume == 0 || musicVolume == 0) {
             return;
         }
@@ -115,10 +118,7 @@ public class SoundManager {
             musicClip = AudioSystem.getClip();
             musicClip.open(audioIn);
 
-            setClipVolume(musicClip,
-                    volumeDb
-                            + volumeToDb(masterVolume)
-                            + volumeToDb(musicVolume));
+            updateMusicVolume();
 
             musicClip.loop(Clip.LOOP_CONTINUOUSLY);
 
@@ -150,7 +150,8 @@ public class SoundManager {
             FloatControl gain = (FloatControl) musicClip.getControl(
                     FloatControl.Type.MASTER_GAIN);
 
-            float volume = volumeToDb(masterVolume)
+            float volume = baseMusicVolumeDb
+                    + volumeToDb(masterVolume)
                     + volumeToDb(musicVolume);
 
             float clamped = Math.max(
