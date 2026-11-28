@@ -31,15 +31,18 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
         MainMenuPanel mainMenuPanel = new MainMenuPanel(this);
         FishingPanel fishingPanel = new FishingPanel(player);
+        SettingsPanel settingsPanel = new SettingsPanel();
 
         gamePanel = new GamePanel(player, pet);
 
         mainContainer.add(mainMenuPanel, "MENU");
+        mainContainer.add(settingsPanel, "SETTINGS");
         mainContainer.add(gamePanel, "GAME");
         mainContainer.add(fishingPanel, "FISHING");
 
         add(mainContainer);
         cardLayout.show(mainContainer, "MENU");
+
     }
 
     @Override
@@ -51,7 +54,7 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
     @Override
     public void onSettingsClicked() {
-        System.out.println("Vet Clinic clicked!");
-        JOptionPane.showMessageDialog(this, "Vet & Medication screen coming soon.");
+        SceneManager.goTo("SETTINGS");
+
     }
 }
