@@ -12,7 +12,7 @@ public class SettingsPanel extends JPanel {
     private final JToggleButton sfxButton;
     private final JToggleButton muteButton;
 
-    private String returnScene = "GAME";
+    private String returnScene = "MENU";
 
     public SettingsPanel() {
         setLayout(new BorderLayout());
