@@ -16,6 +16,7 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
     private GamePanel gamePanel;
     private FishingPanel fishingPanel;
+    private SettingsPanel settingsPanel;
 
     public Window() {
         setTitle("MINGWIT");
@@ -29,26 +30,26 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         SceneManager.init(cardLayout, mainContainer);
 
         MainMenuPanel mainMenuPanel = new MainMenuPanel(this);
+        SettingsPanel settingsPanel = new SettingsPanel();
 
         saves = SaveStorage.loadAll();
 
         savePanel = new SavePanel(
-            saves,
-            this::onSlotSelected,
-            () -> SceneManager.goTo("MENU")
-        );
+                saves,
+                this::onSlotSelected,
+                () -> SceneManager.goTo("MENU"));
 
         petCreationPanel = new PetCreationPanel(
-            this::onPetCreated,
-            () -> {
-                savePanel.refresh();
-                SceneManager.goTo("SAVES");
-            }
-        );
+                this::onPetCreated,
+                () -> {
+                    savePanel.refresh();
+                    SceneManager.goTo("SAVES");
+                });
 
         mainContainer.add(mainMenuPanel, "MENU");
         mainContainer.add(savePanel, "SAVES");
         mainContainer.add(petCreationPanel, "PET_CREATION");
+        mainContainer.add(settingsPanel, "SETTINGS");
 
         add(mainContainer);
         SceneManager.goTo("MENU");
@@ -70,8 +71,8 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
     @Override
     public void onSettingsClicked() {
-        System.out.println("Vet Clinic clicked!");
-        JOptionPane.showMessageDialog(this, "Vet & Medication screen coming soon.");
+        SceneManager.goTo("SETTINGS");
+
     }
 
     private void onSlotSelected(int slotIndex) {
