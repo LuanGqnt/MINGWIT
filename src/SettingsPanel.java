@@ -22,7 +22,10 @@ public class SettingsPanel extends JPanel {
         topPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 10, 20));
 
         JButton backButton = createButton("Back", new Color(96, 125, 139));
-        backButton.addActionListener(e -> SceneManager.goTo(returnScene));
+        backButton.addActionListener(e -> {
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
+            SceneManager.goTo(returnScene);
+        });
         topPanel.add(backButton, BorderLayout.WEST);
 
         JLabel title = new JLabel("Sound Settings", SwingConstants.CENTER);
@@ -53,11 +56,14 @@ public class SettingsPanel extends JPanel {
         add(form, BorderLayout.CENTER);
 
         masterButton.addActionListener(e -> {
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             SoundManager.setMasterVolume(masterButton.isSelected() ? 100 : 0);
             updateToggleAppearance(masterButton);
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
         });
 
         musicButton.addActionListener(e -> {
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             SoundManager.setMusicVolume(musicButton.isSelected() ? 100 : 0);
             updateToggleAppearance(musicButton);
         });
@@ -66,11 +72,12 @@ public class SettingsPanel extends JPanel {
             SoundManager.setSfxVolume(sfxButton.isSelected() ? 100 : 0);
             updateToggleAppearance(sfxButton);
             if (sfxButton.isSelected()) {
-                SoundManager.playSfx("../assets/sfx/cat_drinking_short.wav", 0f);
+                SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             }
         });
 
         resetButton.addActionListener(e -> {
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             SoundManager.resetToDefaults();
             loadFromSoundManager();
         });
@@ -80,6 +87,7 @@ public class SettingsPanel extends JPanel {
 
     // back to mennu button
     public void setReturnScene(String sceneName) {
+        SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
         this.returnScene = sceneName;
     }
 
