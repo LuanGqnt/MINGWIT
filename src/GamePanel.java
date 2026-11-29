@@ -4,15 +4,11 @@ import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import javax.swing.border.Border;
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
@@ -60,14 +56,14 @@ public class GamePanel extends JPanel {
             this,
             inventoryBagHitbox
         );
-        addMouseListener(hitboxMouse);
+        addMouseListener(hitboxMouse);  
         addMouseMotionListener(hitboxMouse);
 
         // Center
-        inventoryPanel = new InventoryPanel(player, pet, 3, 5, () -> {
+        inventoryPanel = new InventoryPanel(player, pet, 5, 7, () -> {
             repaint();
         });
-        inventoryPanel.setBounds(150, 90, 500, 400);
+        inventoryPanel.setBounds(0, 0, 800, 600);
         inventoryPanel.setVisible(false);
 
         JPanel centerPanel = new JPanel(new BorderLayout()); // or GridBagLayout with GridBagConstraints.BOTH
@@ -75,14 +71,6 @@ public class GamePanel extends JPanel {
         centerPanel.add(inventoryPanel, BorderLayout.CENTER);
 
         add(centerPanel, BorderLayout.CENTER);
-
-        // Bottom
-        JPanel bottomDock = new JPanel();
-        bottomDock.setLayout(new GridLayout(1, 5, 10, 0));
-        bottomDock.setOpaque(false);
-        bottomDock.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 40, 30, 40));
-
-        add(bottomDock, BorderLayout.SOUTH);
 
         setupKeyBindings();
     }
@@ -103,7 +91,7 @@ public class GamePanel extends JPanel {
     private void toggleInventory() {
         boolean nextState = !inventoryPanel.isVisible();
 
-        // inventoryPanel.refresh();
+        inventoryPanel.refresh();
         inventoryPanel.setVisible(nextState);
         inventoryPanel.revalidate();
         inventoryPanel.repaint();
