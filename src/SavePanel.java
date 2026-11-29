@@ -4,10 +4,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.awt.Image;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
@@ -29,14 +26,14 @@ public class SavePanel extends JPanel {
 
         bgSprite = SpriteLoader.loadImage("../assets/images/save_panel_background.png");
         slotButtonSprite = SpriteLoader.loadImage("../assets/images/slot_button.png");
-        backButtonSprite = SpriteLoader.loadImage("../assets/images/back_btn.png");
+        backButtonSprite = SpriteLoader.loadImage("../assets/images/back_button.png");
 
         setLayout(new BorderLayout(15, 15));
         setBackground(new Color(45, 52, 54));
         setBorder(BorderFactory.createEmptyBorder(30, 50, 30, 50));
 
         JLabel titleLabel = new JLabel("Select Save Slot", JLabel.CENTER);
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
+        titleLabel.setFont(FontManager.pixelFont(Font.BOLD, 24f));
         titleLabel.setForeground(Color.WHITE);
         add(titleLabel, BorderLayout.NORTH);
 
@@ -46,6 +43,7 @@ public class SavePanel extends JPanel {
         for (int i = 0; i < 3; i++) {
             final int slotIndex = i;
             JButton button = createStyledButton(slotButtonSprite);
+            button.setFont(FontManager.pixelFont(Font.BOLD, 16f));
             button.addActionListener(e -> onSlotSelected.accept(slotIndex));
 
             slotButtons[i] = button;
@@ -56,7 +54,10 @@ public class SavePanel extends JPanel {
 
         JButton backButton = createStyledButton(backButtonSprite);
         backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> onBack.run());
+        backButton.addActionListener(e -> {
+            SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
+            onBack.run();
+        });
         
         add(backButton, BorderLayout.SOUTH);
 
@@ -91,11 +92,13 @@ public class SavePanel extends JPanel {
                 @Override
                 public void mouseEntered(java.awt.event.MouseEvent e) {
                     button.setIcon(hoverIcon);
+                    button.setFont(FontManager.pixelFont(Font.BOLD, 18f));
                     SoundManager.playSfx("../assets/sfx/button_hover.wav", 0f);
                 }
 
                 @Override
                 public void mouseExited(java.awt.event.MouseEvent e) {
+                    button.setFont(FontManager.pixelFont(Font.BOLD, 16f));
                     button.setIcon(normalIcon);
                 }
             });

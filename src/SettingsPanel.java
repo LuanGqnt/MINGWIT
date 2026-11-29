@@ -1,11 +1,15 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 public class SettingsPanel extends JPanel {
+
+    private BufferedImage toggleOnSprite;
+    private BufferedImage toggleOffSprite;
+    private BufferedImage resetToDefaultSprite;
+    private BufferedImage backButtonSprite;
+    private BufferedImage bgSprite;
+    private BufferedImage panelSprite;
 
     private final JToggleButton masterButton;
     private final JToggleButton musicButton;
@@ -17,21 +21,23 @@ public class SettingsPanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(new Color(38, 50, 56));
 
+        toggleOnSprite = SpriteLoader.loadImage("../assets/images/toggle_on.png");
+        toggleOffSprite = SpriteLoader.loadImage("../assets/images/toggle_off.png");
+        resetToDefaultSprite = SpriteLoader.loadImage("../assets/images/reset_to_default.png");
+        backButtonSprite = SpriteLoader.loadImage("../assets/images/back_button.png");
+        bgSprite = SpriteLoader.loadImage("../assets/images/save_panel_background.png");
+        panelSprite = SpriteLoader.loadImage("../assets/images/inventory_background.png");
+
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setOpaque(false);
         topPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 10, 20));
 
-        JButton backButton = createButton("Back", new Color(96, 125, 139));
+        JButton backButton = createStyledButton(backButtonSprite);
         backButton.addActionListener(e -> {
             SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             SceneManager.goTo(returnScene);
         });
         topPanel.add(backButton, BorderLayout.WEST);
-
-        JLabel title = new JLabel("Sound Settings", SwingConstants.CENTER);
-        title.setFont(new Font("SansSerif", Font.BOLD, 28));
-        title.setForeground(Color.WHITE);
-        topPanel.add(title, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
 
         // on and off buttons
@@ -46,10 +52,13 @@ public class SettingsPanel extends JPanel {
         addToggleRow(form, 1, "Music", musicButton);
         addToggleRow(form, 2, "Sound Effects", sfxButton);
 
-        JButton resetButton = createButton("Reset to Default", new Color(120, 144, 156));
+        JButton resetButton = createStyledButton(resetToDefaultSprite);
         GridBagConstraints resetConstraints = new GridBagConstraints();
-        resetConstraints.gridx = 1;
+        resetConstraints.gridx = 0;
         resetConstraints.gridy = 4;
+        resetConstraints.gridwidth = GridBagConstraints.REMAINDER;
+        resetConstraints.anchor = GridBagConstraints.CENTER;
+        resetConstraints.fill = GridBagConstraints.NONE;
         resetConstraints.insets = new Insets(20, 10, 10, 10);
         form.add(resetButton, resetConstraints);
 
@@ -100,20 +109,60 @@ public class SettingsPanel extends JPanel {
         updateToggleAppearance(masterButton);
         updateToggleAppearance(musicButton);
         updateToggleAppearance(sfxButton);
+    }   
+
+    private JButton createStyledButton(BufferedImage buttonSprite) {
+        JButton button = new JButton();
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        if (buttonSprite != null) {
+            BufferedImage normalSprite = SpriteLoader.scaleImage(buttonSprite, 1.0f);
+            BufferedImage hoverSprite = SpriteLoader.scaleImage(buttonSprite, 1.2f);
+
+            ImageIcon normalIcon = new ImageIcon(normalSprite);
+            ImageIcon hoverIcon = new ImageIcon(hoverSprite);
+
+            button.setPreferredSize(new Dimension(hoverIcon.getIconWidth(), hoverIcon.getIconHeight()));
+            button.setIcon(normalIcon);
+            button.setHorizontalTextPosition(JButton.CENTER);
+            button.setVerticalTextPosition(JButton.CENTER);
+
+            button.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseEntered(java.awt.event.MouseEvent e) {
+                    button.setIcon(hoverIcon);
+                    SoundManager.playSfx("../assets/sfx/button_hover.wav", 0f);
+                }
+
+                @Override
+                public void mouseExited(java.awt.event.MouseEvent e) {
+                    button.setIcon(normalIcon);
+                }
+            });
+        }
+
+        return button;
     }
+
 
     private JToggleButton createToggleButton() {
         JToggleButton button = new JToggleButton("OFF");
         button.setFont(new Font("SansSerif", Font.BOLD, 14));
-        button.setPreferredSize(new Dimension(130, 42));
+        button.setPreferredSize(new Dimension(51, 55));
         button.setFocusPainted(false);
-        button.setOpaque(true);
         button.setBorderPainted(false);
-        button.setForeground(Color.WHITE);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         // on off sprite
-        ImageIcon offIcon = loadSpriteIcon("../assets/sprites/toggle_off.png", 130, 42);
-        ImageIcon onIcon = loadSpriteIcon("../assets/sprites/toggle_on.png", 130, 42);
+        ImageIcon onIcon = new ImageIcon(toggleOnSprite);
+        ImageIcon offIcon = new ImageIcon(toggleOffSprite);
 
         if (offIcon != null && onIcon != null) {
             button.setIcon(offIcon);
@@ -143,7 +192,7 @@ public class SettingsPanel extends JPanel {
 
         JLabel label = new JLabel(labelText);
         label.setForeground(Color.WHITE);
-        label.setFont(new Font("SansSerif", Font.BOLD, 18));
+        label.setFont(FontManager.pixelFont(Font.BOLD, 24f));
 
         c.gridx = 0;
         c.anchor = GridBagConstraints.EAST;
@@ -163,51 +212,18 @@ public class SettingsPanel extends JPanel {
         return button;
     }
 
-    private ImageIcon loadSpriteIcon(String path, int width, int height) {
-        BufferedImage sprite = loadSprite(path);
-        if (sprite == null) {
-            return null;
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2d = (Graphics2D) g;
+        if (bgSprite != null) {
+            g2d.drawImage(bgSprite, 0, 0, getWidth(), getHeight(), this);
+            g2d.drawImage(panelSprite, 0, 0, getWidth(), getHeight(), this);
         }
 
-        Image scaled = sprite.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
+        g2d.setFont(FontManager.pixelFont(Font.BOLD, 30f));
+        g2d.setColor(Color.WHITE);
+        g2d.drawString("Sound Settings", 280, 80);
     }
 
-    private BufferedImage loadSprite(String path) {
-        try {
-            return ImageIO.read(new File(path));
-        } catch (IOException | IllegalArgumentException ex) {
-            System.err.println("Could not load sprite: " + path + " (" + ex.getMessage() + ")");
-            return null;
-        }
-    }
-
-    private BufferedImage loadSpriteFrame(String path, int x, int y,
-            int frameWidth, int frameHeight) {
-        BufferedImage sheet = loadSprite(path);
-        if (sheet == null) {
-            return null;
-        }
-
-        if (x < 0 || y < 0 || frameWidth <= 0 || frameHeight <= 0
-                || x + frameWidth > sheet.getWidth()
-                || y + frameHeight > sheet.getHeight()) {
-            throw new IllegalArgumentException("Sprite frame is outside the sheet bounds.");
-        }
-
-        return sheet.getSubimage(x, y, frameWidth, frameHeight);
-    }
-
-    private ImageIcon loadSpriteFrameIcon(String path, int x, int y,
-            int frameWidth, int frameHeight,
-            int displayWidth, int displayHeight) {
-        BufferedImage frame = loadSpriteFrame(path, x, y, frameWidth, frameHeight);
-        if (frame == null) {
-            return null;
-        }
-
-        Image scaled = frame.getScaledInstance(
-                displayWidth, displayHeight, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
-    }
 }
