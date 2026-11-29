@@ -5,18 +5,16 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
-import java.awt.Insets;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.border.Border;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -28,8 +26,6 @@ public class InventoryPanel extends JPanel {
 
     private int rows;
     private int cols;
-    private JPanel gridPanel;
-    private JLabel statusLabel;
     
     private BufferedImage bgSprite;
     private BufferedImage inventorySlotsSprite;
@@ -40,6 +36,7 @@ public class InventoryPanel extends JPanel {
     private ItemStack selectedStack;
     private List<MouseHitbox> slotHitboxes = new ArrayList<>(); 
     private int selectedSlotIndex = -1;
+    private final Map<String, BufferedImage> itemSpriteCache = new HashMap<>();
 
     private final int startX = 165;
     private final int startY = 120;
@@ -196,10 +193,6 @@ public class InventoryPanel extends JPanel {
 
     }
 
-    public void setStatusMessage(String msg) {
-        statusLabel.setText(msg);
-    }
-
     public void refresh() {
         int capacity = rows * cols;
 
@@ -216,6 +209,18 @@ public class InventoryPanel extends JPanel {
 
         revalidate();
         repaint();
+    }
+
+    private BufferedImage getItemSprite(String spritePath) {
+       if (spritePath == null || spritePath.isBlank()) {
+            return null;
+        }
+        if (itemSpriteCache.containsKey(spritePath)) {
+            return itemSpriteCache.get(spritePath);
+        }
+        BufferedImage img = SpriteLoader.loadImage(spritePath);
+        itemSpriteCache.put(spritePath, img); // cache even if null to avoid repeated disk misses
+        return img;
     }
 
     private JButton createStyledButton(BufferedImage buttonSprite) {
@@ -268,6 +273,8 @@ public class InventoryPanel extends JPanel {
 
         if (bgSprite != null) {
             g2d.drawImage(bgSprite, 0, 0, inventoryWidth, inventoryHeight, this);
+        }
+        if (inventorySlotsSprite != null) {
             g2d.drawImage(inventorySlotsSprite, 0, 0, inventoryWidth, inventoryHeight, this);
         }
 
@@ -275,32 +282,54 @@ public class InventoryPanel extends JPanel {
         //     box.drawDebug(g2d);
         // }
 
+        int iconSize = 42;
+        g2d.setFont(new Font("SansSerif", Font.BOLD, 11));
+
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 int slotIndex = row * cols + col;
                 int x = startX + col * (slotW + gapX);
                 int y = startY + row * (slotH + gapY);
 
+                ItemStack stack = player.getInventorySlot(slotIndex);
+                if (stack != null && stack.getQuantity() > 0) {
+                    String spritePath = null;
+                    if (stack.getItem() instanceof Fish fish) {
+                        spritePath = fish.getSpritePath();
+                    }
+
+                    BufferedImage sprite = getItemSprite(spritePath);
+                    if (sprite != null) {
+                        int iconX = x + (slotW - iconSize) / 2;
+                        int iconY = y + 5;
+                        g2d.drawImage(sprite, iconX, iconY, iconSize, iconSize, this);
+                    } else {
+                        // Fallback label if sprite is missing
+                        String name = stack.getItem().getName();
+                        g2d.setColor(Color.WHITE);
+                        int nameWidth = g2d.getFontMetrics().stringWidth(name);
+                        g2d.drawString(name, x + (slotW - nameWidth) / 2, y + 26);
+                    }
+
+                    // Stack number in bottom-right corner of the slot
+                    String qty = "x" + stack.getQuantity();
+                    int qtyWidth = g2d.getFontMetrics().stringWidth(qty);
+                    int qtyX = x + slotW - qtyWidth - 6;
+                    int qtyY = y + slotH - 5;
+
+                    // Subtle dark shadow behind text so it stays readable over bright fish sprites
+                    g2d.setColor(new Color(0, 0, 0, 190));
+                    g2d.drawString(qty, qtyX + 1, qtyY + 1);
+
+                    g2d.setColor(Color.WHITE);
+                    g2d.drawString(qty, qtyX, qtyY);
+                }
+
                 if (slotIndex == selectedSlotIndex) {
                     g2d.setColor(new Color(255, 255, 255, 200));
                     g2d.drawRect(x + 1, y + 1, slotW - 3, slotH - 3);
                 }
-
-                ItemStack stack = player.getInventorySlot(slotIndex);
-                if (stack != null && stack.getQuantity() > 0) {
-                    String name = stack.getItem().getName();
-                    String qty = "x" + stack.getQuantity();
-
-                    g2d.setColor(Color.WHITE);
-                    int nameWidth = g2d.getFontMetrics().stringWidth(name);
-                    g2d.drawString(name, x + (slotW - nameWidth) / 2, y + 24);
-
-                    g2d.setColor(new Color(200, 205, 210));
-                    int qtyWidth = g2d.getFontMetrics().stringWidth(qty);
-                    g2d.drawString(qty, x + (slotW - qtyWidth) / 2, y + 44);
-                }
             }
         }
-
     }
 }
