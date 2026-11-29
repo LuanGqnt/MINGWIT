@@ -26,7 +26,7 @@ public class GamePanel extends JPanel {
 
     private BufferedImage doorSprite;
     private MouseHitbox doorHitbox;
-    
+
     private BufferedImage inventoryBagOpen;
     private BufferedImage inventoryBagClose;
     private MouseHitbox inventoryBagHitbox;
@@ -42,21 +42,24 @@ public class GamePanel extends JPanel {
         bgSprite = SpriteLoader.loadImage("../assets/images/game_panel_bg.png");
         doorSprite = SpriteLoader.loadImage("../assets/images/game_panel_door.png");
         inventoryBagOpen = SpriteLoader.loadImage("../assets/images/inventory_bag_open.png");
-        inventoryBagClose = SpriteLoader.loadImage("../assets/images/inventory_bag_close.png");    
-    
+        inventoryBagClose = SpriteLoader.loadImage("../assets/images/inventory_bag_close.png");
+
         doorHitbox = new MouseHitbox(510, 60, 200, 260, () -> {
             SoundManager.playMusic("../assets/music/fishing_theme.wav", -10.0f);
             SceneManager.goTo("FISHING");
-        }).setBlockClicks(() -> inventoryPanel.isVisible());
+        }).setHoverSounds(
+                "../assets/sfx/door_open.wav",
+                "../assets/sfx/door_close.wav").setBlockClicks(() -> inventoryPanel.isVisible());
 
         inventoryBagHitbox = new MouseHitbox(20, 450, 90, 100, () -> {
             toggleInventory();
-        });
+        }).setHoverSounds(
+                "../assets/sfx/bag_open.wav",
+                "../assets/sfx/bag_close.wav").setBlockClicks(() -> inventoryPanel.isVisible());
         MouseAdapter hitboxMouse = doorHitbox.createMouseAdapter(
-            this,
-            inventoryBagHitbox
-        );
-        addMouseListener(hitboxMouse);  
+                this,
+                inventoryBagHitbox);
+        addMouseListener(hitboxMouse);
         addMouseMotionListener(hitboxMouse);
 
         // Center
@@ -111,10 +114,10 @@ public class GamePanel extends JPanel {
 
         g2d.drawImage(bgSprite, 0, 0, getWidth(), getHeight(), this);
 
-        if(!doorHitbox.isHovering())
+        if (!doorHitbox.isHovering())
             g2d.drawImage(doorSprite, 0, 0, getWidth(), getHeight(), this);
 
-        if(inventoryBagHitbox.isHovering())
+        if (inventoryBagHitbox.isHovering())
             g2d.drawImage(inventoryBagOpen, 0, 0, getWidth(), getHeight(), this);
         else
             g2d.drawImage(inventoryBagClose, 0, 0, getWidth(), getHeight(), this);
@@ -128,7 +131,7 @@ public class GamePanel extends JPanel {
         g2d.setFont(new Font("SansSerif", Font.BOLD, 18));
         int stringWidth = g2d.getFontMetrics().stringWidth(pet.getName());
         g2d.drawString(pet.getName(), centerX - (stringWidth / 2), drawY - 15);
- 
+
         if (DEBUG_HITBOX) {
             doorHitbox.drawDebug(g2d);
             inventoryBagHitbox.drawDebug(g2d);
