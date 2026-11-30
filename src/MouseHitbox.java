@@ -18,6 +18,8 @@ public class MouseHitbox {
     private final Runnable onClick;
     private boolean hovering;
     private BooleanSupplier blockClicks = null;
+    private String hoverEnterSfx;
+    private String hoverExitSfx;
 
     public MouseHitbox(int x, int y, int width, int height, Runnable onClick) {
         this.bounds = new Rectangle(x, y, width, height);
@@ -26,6 +28,12 @@ public class MouseHitbox {
 
     public MouseHitbox setBlockClicks(BooleanSupplier blockClicks) {
         this.blockClicks = blockClicks;
+        return this;
+    }
+
+    public MouseHitbox setHoverSounds(String enterSfx, String exitSfx) {
+        this.hoverEnterSfx = enterSfx;
+        this.hoverExitSfx = exitSfx;
         return this;
     }
 
@@ -52,8 +60,7 @@ public class MouseHitbox {
 
         if (cursorTarget != null) {
             cursorTarget.setCursor(Cursor.getPredefinedCursor(
-                hovering ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR
-            ));
+                    hovering ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         }
 
         return changed;
@@ -71,7 +78,7 @@ public class MouseHitbox {
     public boolean handleClick(Point p) {
         if (isClickBlocked())
             return false;
-        
+
         if (contains(p)) {
             if (onClick != null) {
                 onClick.run();
@@ -103,10 +110,18 @@ public class MouseHitbox {
 
                 for (MouseHitbox box : allBoxes) {
                     boolean nowHovering = box.contains(p) && !box.isClickBlocked();
+
                     if (nowHovering != box.hovering) {
                         box.hovering = nowHovering;
                         changed = true;
+
+                        if (nowHovering && box.hoverEnterSfx != null) {
+                            SoundManager.playSfx(box.hoverEnterSfx, 0f);
+                        } else if (!nowHovering && box.hoverExitSfx != null) {
+                            SoundManager.playSfx(box.hoverExitSfx, 0f);
+                        }
                     }
+
                     if (nowHovering) {
                         anyHovering = true;
                     }
@@ -114,8 +129,8 @@ public class MouseHitbox {
 
                 if (owner != null) {
                     owner.setCursor(Cursor.getPredefinedCursor(
-                        anyHovering ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR
-                    ));
+                            anyHovering ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+
                     if (changed) {
                         owner.repaint();
                     }
@@ -125,15 +140,21 @@ public class MouseHitbox {
             @Override
             public void mouseExited(MouseEvent e) {
                 boolean changed = false;
+
                 for (MouseHitbox box : allBoxes) {
                     if (box.hovering) {
                         box.hovering = false;
                         changed = true;
+
+                        if (box.hoverExitSfx != null) {
+                            SoundManager.playSfx(box.hoverExitSfx, 0f);
+                        }
                     }
                 }
 
                 if (owner != null) {
                     owner.setCursor(Cursor.getDefaultCursor());
+
                     if (changed) {
                         owner.repaint();
                     }

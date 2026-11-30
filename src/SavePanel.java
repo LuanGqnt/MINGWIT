@@ -44,8 +44,10 @@ public class SavePanel extends JPanel {
             final int slotIndex = i;
             JButton button = createStyledButton(slotButtonSprite);
             button.setFont(FontManager.pixelFont(Font.BOLD, 16f));
-            button.addActionListener(e -> onSlotSelected.accept(slotIndex));
-
+            button.addActionListener(e -> {
+                SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
+                onSlotSelected.accept(slotIndex);
+            });
             slotButtons[i] = button;
             slotsGrid.add(button);
         }
@@ -58,13 +60,11 @@ public class SavePanel extends JPanel {
             SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
             onBack.run();
         });
-        
         add(backButton, BorderLayout.SOUTH);
 
         refresh();
     }
 
-    
     private JButton createStyledButton(BufferedImage buttonSprite) {
         JButton button = new JButton();
         button.setForeground(Color.WHITE);
@@ -114,14 +114,14 @@ public class SavePanel extends JPanel {
                 Player p = save.getPlayer();
                 Pet pet = save.getPet();
                 slotButtons[i].setText(String.format(
-                    "<html><center>Slot %d — %s<br><font color='#F5E6CC'>Coins: %d  |  Hunger: %d/100  |  Hydration: %d/100</font></center></html>",
-                    i + 1, pet.getName(), p.getCoins(), pet.getHunger(), pet.getHydration()
-                ));
+                        "<html><center>Slot %d — %s<br><font color='#F5E6CC'>Coins: %d  |  Hunger: %d/100  |  Hydration: %d/100</font></center></html>",
+                        i + 1, pet.getName(), p.getCoins(), pet.getHunger(), pet.getHydration()));
             } else {
                 slotButtons[i].setText("Slot " + (i + 1) + " — Empty");
             }
         }
     }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
