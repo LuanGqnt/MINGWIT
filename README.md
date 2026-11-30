@@ -26,6 +26,8 @@ javac *.java
 java Mingwit
 ```
 
+## 🎮 Sample Gameplay
+
 ## ☕ Java and OOP Concepts Used
 
 | Concept | Where it is used |
@@ -39,9 +41,13 @@ java Mingwit
 | 🚨 **Exception Handling** | Exception handling protects the game from crashing when external resources fail. `SaveStorage.loadAll()` and `saveAll()` read and write the save file at `SAVE_FILE_PATH`, so they catch an `IOException` when the file is missing or damaged and return empty save slots instead. `SpriteLoader.loadImage()` catches errors when an image file can't be found. `SoundManager.playMusic()` and `playSfx()` catch audio errors like `LineUnavailableException`. If a sound fails, the game keeps running without it. |
 | 	🗃️ **Arrays / Data Handling** | Mingwit uses arrays for fixed-size data and collections for data that changes size. Arrays include `SaveFile[]` saves, which holds the save slots, `JButton[]` `slotButtons` in `SavePanel`, and `BufferedImage[] frames` in `SpriteAnimation`, which stores animation frames. Collections include the player's inventory, a `List<ItemStack>`, and `List<MouseHitbox> slotHitboxes` for the clickable inventory slots. `InventoryPanel` also keeps a `Map<String, BufferedImage> itemSpriteCache`, so item images load once and are reused. Game data is kept between sessions by saving the `SaveFile` array through `SaveStorage`. |
 
+## 📊 UML Diagram
 
-## 🗃️ Project Structure
-```
+
+<details> 
+<summary> 🗃️ Project Structure</summary>
+
+``` bash
 📁 Mingwit/
 ├── 📁 assets/
 │   ├── 📁 images/
@@ -79,12 +85,16 @@ java Mingwit
 📁 src/               — all Java source files for the game
 💾 mingwit_saves.dat  — save data created automatically when you play
 ```
+</details>
 
-## 🎮 Sample Gameplay
 
-## 📥 Installation 
+<details>
+<summary> 📥 Installation </summary> 
+</details>
 
-## 📝 Prerequisites
+<details>
+<summary> 📝 Prerequisites </summary>
+</details>
 
 
 ## 👥  Team
