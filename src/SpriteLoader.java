@@ -5,31 +5,124 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Comparator;
 import javax.imageio.ImageIO;
 
 public class SpriteLoader {
     public static BufferedImage loadImage(String fileName) {
-        File file = new File(fileName);
-        
-        if (!file.exists()) {
-            if (fileName.startsWith("assets/") || fileName.startsWith("assets\\")) {
-                file = new File(fileName);
-            } else {
-                file = new File("assets" + File.separator + fileName);
-            }
-        }
+        File file = resolvePath(fileName);
 
         try {
-            if (file.exists()) {
+            if (file != null && file.exists() && file.isFile()) {
                 return ImageIO.read(file);
             } else {
-                System.out.println("Warning: Sprite not found -> " + file.getAbsolutePath());
+                System.out.println("Warning: Sprite not found -> " + (file != null ? file.getAbsolutePath() : fileName));
                 return null;
             }
         } catch (IOException e) {
             System.out.println("Error loading image: " + fileName);
             return null;
         }
+    }
+
+    public static SpriteAnimation loadAnimationFromFolder(
+        String folderPath,
+        int frameCount,
+        int frameDurationMs,
+        boolean loop,
+        int targetWidth,
+        int targetHeight,
+        Component targetComponent
+    ) {
+        File dir = resolvePath(folderPath);
+        if (dir == null || !dir.exists() || !dir.isDirectory()) {
+            System.out.println("Warning: Animation folder not found -> " + (dir != null ? dir.getAbsolutePath() : folderPath));
+            return null;
+        }
+
+        File[] imageFiles = dir.listFiles((d, name) -> {
+            String lower = name.toLowerCase();
+            return lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".gif");
+        });
+
+        if (imageFiles == null || imageFiles.length == 0) {
+            System.out.println("Warning: No frame images found in folder -> " + dir.getAbsolutePath());
+            return null;
+        }
+
+        Arrays.sort(imageFiles, Comparator.comparing(File::getName, SpriteLoader::compareNatural));
+
+        int totalToLoad = (frameCount > 0) ? Math.min(frameCount, imageFiles.length) : imageFiles.length;
+        BufferedImage[] frames = new BufferedImage[totalToLoad];
+
+        try {
+            for (int i = 0; i < totalToLoad; i++) {
+                BufferedImage rawFrame = ImageIO.read(imageFiles[i]);
+                if (rawFrame == null) {
+                    System.out.println("Warning: Unreadable frame image -> " + imageFiles[i].getAbsolutePath());
+                    return null;
+                }
+
+                int finalW = (targetWidth > 0) ? targetWidth : rawFrame.getWidth();
+                int finalH = (targetHeight > 0) ? targetHeight : rawFrame.getHeight();
+
+                frames[i] = (finalW == rawFrame.getWidth() && finalH == rawFrame.getHeight())
+                    ? rawFrame
+                    : resizeFrame(rawFrame, finalW, finalH);
+            }
+
+            return new SpriteAnimation(frames, frameDurationMs, loop, targetComponent);
+        } catch (IOException e) {
+            System.out.println("Failed to load animation frames from '" + folderPath + "': " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static File resolvePath(String rawPath) {
+        if (rawPath == null || rawPath.isBlank()) {
+            return null;
+        }
+        File file = new File(rawPath);
+        if (file.exists()) {
+            return file;
+        }
+        if (rawPath.startsWith("assets/") || rawPath.startsWith("assets\\")) {
+            return file;
+        }
+        File underAssets = new File("assets" + File.separator + rawPath);
+        return underAssets.exists() ? underAssets : file;
+    }
+
+    private static int compareNatural(String a, String b) {
+        int i = 0, j = 0;
+        while (i < a.length() && j < b.length()) {
+            char ca = a.charAt(i);
+            char cb = b.charAt(j);
+            if (Character.isDigit(ca) && Character.isDigit(cb)) {
+                int startA = i;
+                while (i < a.length() && Character.isDigit(a.charAt(i))) i++;
+                int startB = j;
+                while (j < b.length() && Character.isDigit(b.charAt(j))) j++;
+
+                String numA = a.substring(startA, i).replaceFirst("^0+", "");
+                String numB = b.substring(startB, j).replaceFirst("^0+", "");
+                if (numA.isEmpty()) numA = "0";
+                if (numB.isEmpty()) numB = "0";
+
+                if (numA.length() != numB.length()) {
+                    return Integer.compare(numA.length(), numB.length());
+                }
+                int cmp = numA.compareTo(numB);
+                if (cmp != 0) return cmp;
+            } else {
+                int cmp = Character.compare(Character.toLowerCase(ca), Character.toLowerCase(cb));
+                if (cmp != 0) return cmp;
+                i++;
+                j++;
+            }
+        }
+        return Integer.compare(a.length(), b.length());
     }
 
     public static BufferedImage scaleImage(BufferedImage original, float scaleFactor) {
@@ -45,7 +138,7 @@ public class SpriteLoader {
         return resized;
     }
 
-    // Animations
+    // Single-sheet animations
     public static SpriteAnimation loadAnimation(
         String path,
         int frameWidth,
@@ -58,7 +151,8 @@ public class SpriteLoader {
         Component targetComponent
     ) {
         try {
-            BufferedImage sheet = ImageIO.read(new File(path));
+            File sheetFile = resolvePath(path);
+            BufferedImage sheet = (sheetFile != null) ? ImageIO.read(sheetFile) : null;
             if (sheet == null || frameCount <= 0) {
                 return null;
             }

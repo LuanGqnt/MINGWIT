@@ -203,15 +203,6 @@ public class SettingsPanel extends JPanel {
         form.add(toggleButton, c);
     }
 
-    private JButton createButton(String text, Color background) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 14));
-        button.setBackground(background);
-        button.setForeground(Color.BLACK);
-        button.setFocusPainted(false);
-        return button;
-    }
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

@@ -6,10 +6,13 @@ import javax.sound.sampled.FloatControl;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class SoundManager {
 
     private static Clip musicClip;
+    private static final List<Clip> activeSfxClips = new CopyOnWriteArrayList<>();
 
     private static float baseMusicVolumeDb = 0f;
     private static int masterVolume = 100;
@@ -79,6 +82,15 @@ public class SoundManager {
             Clip clip = AudioSystem.getClip();
             clip.open(audioIn);
 
+            activeSfxClips.add(clip);
+
+            clip.addLineListener(event -> {
+                if (event.getType() == javax.sound.sampled.LineEvent.Type.STOP) {
+                    activeSfxClips.remove(clip);
+                    clip.close();
+                }
+            });
+
             float adjustedVolume = volumeDb
                     + volumeToDb(masterVolume)
                     + volumeToDb(sfxVolume);
@@ -97,6 +109,16 @@ public class SoundManager {
             System.err.println("Failed to play SFX (" +
                     resourcePath + "): " + e.getMessage());
         }
+    }
+
+    public static void stopAllSfx() {
+       for (Clip clip : activeSfxClips) {
+            if (clip.isRunning()) {
+                clip.stop();
+            }
+            clip.close();
+        }
+        activeSfxClips.clear();
     }
 
     public static void playMusic(String resourcePath, float volumeDb) {

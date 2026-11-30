@@ -1,7 +1,6 @@
 import java.awt.CardLayout;
 import javax.swing.Timer;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 public class Window extends JFrame implements MainMenuPanel.MenuListener {
@@ -16,7 +15,6 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
     private GamePanel gamePanel;
     private FishingPanel fishingPanel;
-    private SettingsPanel settingsPanel;
 
     public Window() {
         setTitle("MINGWIT");
