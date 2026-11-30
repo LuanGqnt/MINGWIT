@@ -83,9 +83,9 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         }
     }
 
-    private void onPetCreated(int slotIndex, String petName) {
+    private void onPetCreated(int slotIndex, String petName, String catSpritePath, String sadCatSpritePath) {
         Player player = new Player("Player " + (slotIndex + 1));
-        Pet pet = new Pet(petName);
+        Pet pet = new Pet(petName, catSpritePath, sadCatSpritePath);
 
         saves[slotIndex] = new SaveFile(player, pet);
         SaveStorage.saveAll(saves);

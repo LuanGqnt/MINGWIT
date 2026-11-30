@@ -7,6 +7,7 @@ import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
@@ -17,9 +18,10 @@ public class GamePanel extends JPanel {
 
     private Player player;
     private Pet pet;
+    private SpriteAnimation catAnimation;
+    private SpriteAnimation sadCatAnimation;
 
     private InventoryPanel inventoryPanel;
-    private BufferedImage petSprite;
     private BufferedImage bgSprite;
 
     private boolean DEBUG_HITBOX = false;
@@ -38,14 +40,40 @@ public class GamePanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(new Color(45, 52, 54));
 
-        petSprite = SpriteLoader.loadImage("../assets/images/pet_placeholder.jpg");
         bgSprite = SpriteLoader.loadImage("../assets/images/game_panel_bg.png");
         doorSprite = SpriteLoader.loadImage("../assets/images/game_panel_door.png");
         inventoryBagOpen = SpriteLoader.loadImage("../assets/images/inventory_bag_open.png");
         inventoryBagClose = SpriteLoader.loadImage("../assets/images/inventory_bag_close.png");
 
+        catAnimation = SpriteLoader.loadAnimation(
+            pet.getSpritePath(), 
+            96,
+            96,
+            10,
+            220,
+            true,
+            96,
+            96,
+            this
+        );
+        sadCatAnimation = SpriteLoader.loadAnimation(
+            pet.getSadSpritePath(), 
+            96,
+            96,
+            10,
+            220,
+            true,
+            96,
+            96,
+            this
+        );
+
+        catAnimation.play();
+        sadCatAnimation.play();
+
         doorHitbox = new MouseHitbox(510, 60, 200, 260, () -> {
             SoundManager.playMusic("../assets/music/fishing_theme.wav", -10.0f);
+            SoundManager.playSfx("../assets/sfx/lake_water_sound.wav", -10.0f);
             SceneManager.goTo("FISHING");
         }).setHoverSounds(
                 "../assets/sfx/door_open.wav",
@@ -125,12 +153,23 @@ public class GamePanel extends JPanel {
         g2d.setColor(new Color(0, 0, 0, 40));
         g2d.fillOval(centerX - 70, centerY + (petSize / 2) - 15, 140, 30);
 
-        g2d.drawImage(petSprite, drawX, drawY, petSize, petSize, this);
+        // g2d.drawImage(petSprite, drawX, drawY, petSize, petSize, this);
+        catAnimation.draw(g2d, drawX + 15, drawY);
+
+        String name = pet.getName();
+        g2d.setFont(FontManager.pixelFont(Font.BOLD, 20f));
+        FontMetrics fm = g2d.getFontMetrics();
+
+        int w = fm.stringWidth(name);
+        int h = fm.getHeight();
+        int x = centerX - w / 2;
+        int y = drawY - 15;
+
+        g2d.setColor(new Color(0, 0, 0, 110));
+        g2d.fillRect(x - 6, y - fm.getAscent() - 3, w + 12, h + 6);
 
         g2d.setColor(Color.WHITE);
-        g2d.setFont(new Font("SansSerif", Font.BOLD, 18));
-        int stringWidth = g2d.getFontMetrics().stringWidth(pet.getName());
-        g2d.drawString(pet.getName(), centerX - (stringWidth / 2), drawY - 15);
+        g2d.drawString(name, x, y);
 
         if (DEBUG_HITBOX) {
             doorHitbox.drawDebug(g2d);

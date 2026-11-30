@@ -156,8 +156,6 @@ public class FishingPanel extends JPanel {
         this.player = player;
         this.random = new Random();
 
-        SoundManager.playSfx("../assets/sfx/lake_water_sound.wav", -10.0f);
-
         baitSprite = SpriteLoader.loadImage("../assets/images/fishing_panel/bait.png");
         rodSprite = SpriteLoader.loadImage("../assets/images/fishing_panel/rod.png");
         backButtonSprite = SpriteLoader.loadImage("../assets/images/back_button.png");

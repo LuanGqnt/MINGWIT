@@ -9,11 +9,16 @@ public class Pet implements Serializable {
     private int hydration; // 0 = dehydrated, 100 = fully hydrated
     private int energy; // 0 = exhausted, 100 = energetic
 
-    public Pet(String name) {
+    private String spritePath;
+    private String sadSpritePath;
+
+    public Pet(String name, String spritePath, String sadSpritePath) {
         this.name = name;
         this.hunger = 50;
         this.hydration = 50;
         this.energy = 50;
+        this.spritePath = spritePath;
+        this.sadSpritePath = sadSpritePath;
     }
 
     public boolean feed(int feedAmount) {
@@ -71,6 +76,13 @@ public class Pet implements Serializable {
 
     public int getEnergy() {
         return energy;
+    }
+
+    public String getSpritePath() {
+        return spritePath;
+    }
+    public String getSadSpritePath() {
+        return sadSpritePath;
     }
 
     @Override
