@@ -71,4 +71,6 @@ java Mingwit
   </tr>
 </table>
 
-![Project Banner](./assets/images/gif-pasabog.gif)
+<p align="center">
+  <img src="./assets/images/gif-pasabog.gif" width="100%" alt="Project Banner">
+</p>
