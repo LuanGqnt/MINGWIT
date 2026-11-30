@@ -14,6 +14,23 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
 
+class HudStatSprites {
+    final BufferedImage full;
+    final BufferedImage half;
+    final BufferedImage empty;
+    final int spriteW;
+    final int spriteH;
+
+    HudStatSprites(String attr, int w, int h) {
+        this.spriteW = w;
+        this.spriteH = h;
+        String base = "../assets/images/hud/" + attr;
+        this.full = SpriteLoader.loadImage(base + "_full.png");
+        this.half = SpriteLoader.loadImage(base + "_half.png");
+        this.empty = SpriteLoader.loadImage(base + "_empty.png");
+    }
+}
+
 public class GamePanel extends JPanel {
 
     private Player player;
@@ -23,6 +40,12 @@ public class GamePanel extends JPanel {
 
     private InventoryPanel inventoryPanel;
     private BufferedImage bgSprite;
+
+    private HudStatSprites healthHud;
+    private HudStatSprites hungerHud;
+    private HudStatSprites hydrationHud;
+    private HudStatSprites energyHud;
+    private BufferedImage hugBackground;
 
     private boolean DEBUG_HITBOX = false;
 
@@ -44,9 +67,15 @@ public class GamePanel extends JPanel {
         doorSprite = SpriteLoader.loadImage("../assets/images/game_panel_door.png");
         inventoryBagOpen = SpriteLoader.loadImage("../assets/images/inventory_bag_open.png");
         inventoryBagClose = SpriteLoader.loadImage("../assets/images/inventory_bag_close.png");
+        
+        hugBackground = SpriteLoader.loadImage("../assets/images/hud_background.png");
+        healthHud = new HudStatSprites("health", 43, 39);
+        hungerHud = new HudStatSprites("hunger", 40, 39);
+        hydrationHud = new HudStatSprites("hydration", 36, 39);
+        energyHud = new HudStatSprites("energy", 36, 39);
 
         catAnimation = SpriteLoader.loadAnimation(
-            pet.getSpritePath(), 
+            pet.getSpritePath(),
             96,
             96,
             10,
@@ -57,11 +86,11 @@ public class GamePanel extends JPanel {
             this
         );
         sadCatAnimation = SpriteLoader.loadAnimation(
-            pet.getSadSpritePath(), 
+            pet.getSadSpritePath(),
             96,
             96,
             10,
-            220,
+            520,
             true,
             96,
             96,
@@ -97,11 +126,15 @@ public class GamePanel extends JPanel {
         inventoryPanel.setBounds(0, 0, 800, 600);
         inventoryPanel.setVisible(false);
 
-        JPanel centerPanel = new JPanel(new BorderLayout()); // or GridBagLayout with GridBagConstraints.BOTH
+        JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setOpaque(false);
         centerPanel.add(inventoryPanel, BorderLayout.CENTER);
 
         add(centerPanel, BorderLayout.CENTER);
+
+        if (pet != null) {
+            pet.startDecay(10000, 1, this::repaint);
+        }
 
         setupKeyBindings();
     }
@@ -128,6 +161,83 @@ public class GamePanel extends JPanel {
         inventoryPanel.repaint();
     }
 
+    private void drawHudRow(Graphics2D g2d, HudStatSprites hud, double value0To100,
+                                        int startX, int y, int targetHeight, int columnStep) {
+        if (hud == null) {
+            return;
+        }
+
+        double clamped = Math.max(0.0, Math.min(100.0, value0To100));
+        double aspect = (hud.spriteH > 0) ? (double) hud.spriteW / hud.spriteH : 1.0;
+        int drawH = targetHeight;
+        int drawW = Math.max(1, (int) Math.round(drawH * aspect));
+
+        for (int i = 0; i < 5; i++) {
+            double iconMinHalf = i * 20.0 + 10.0;
+            double iconMinFull = i * 20.0 + 20.0;
+
+            BufferedImage icon;
+            if (clamped >= iconMinFull) {
+                icon = hud.full;
+            } else if (clamped >= iconMinHalf) {
+                icon = hud.half;
+            } else {
+                icon = hud.empty;
+            }
+
+            // Center each sprite inside its fixed column slot
+            int slotLeft = startX + i * columnStep;
+            int x = slotLeft + (columnStep - drawW) / 2;
+            if (icon != null) {
+                g2d.drawImage(icon, x, y, drawW, drawH, this);
+            }
+        }
+    }
+
+    private void drawSicknessTag(Graphics2D g2d, String sickness) {
+        if (sickness == null || sickness.isEmpty()) {
+            return;
+        }
+
+        // Smooth pulse (0.35 to 1.0 opacity) so it catches attention without harsh flicker
+        double wave = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() * 2.0 * Math.PI / 800.0));
+        int alphaScale = (int) Math.round(wave * 255);
+
+        String label = "Sick: " + sickness;
+        Font prevFont = g2d.getFont();
+        Font tagFont = FontManager.pixelFont(Font.BOLD, 15f);
+        g2d.setFont(tagFont);
+
+        FontMetrics fm = g2d.getFontMetrics();
+        int textW = fm.stringWidth(label);
+        int textH = fm.getHeight();
+
+        int padX = 12;
+        int padY = 6;
+        int boxW = textW + padX * 2;
+        int boxH = textH + padY * 2;
+
+        int boxX = (getWidth() - boxW) / 2;
+        int boxY = getHeight() - boxH - 18;
+
+        // Drop shadow
+        g2d.setColor(new Color(0, 0, 0, (int) (130 * wave)));
+        g2d.fillRoundRect(boxX + 2, boxY + 3, boxW, boxH, 8, 8);
+
+        // Dark warning card
+        g2d.setColor(new Color(75, 18, 24, (int) (215 * wave)));
+        g2d.fillRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+        // Border & text scaled with pulse
+        g2d.setColor(new Color(255, 110, 110, Math.min(255, alphaScale)));
+        g2d.drawRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+        g2d.setColor(new Color(255, 235, 235, Math.min(255, alphaScale)));
+        g2d.drawString(label, boxX + padX, boxY + padY + fm.getAscent());
+
+        g2d.setFont(prevFont);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -142,6 +252,21 @@ public class GamePanel extends JPanel {
 
         g2d.drawImage(bgSprite, 0, 0, getWidth(), getHeight(), this);
 
+        int hudX = 30;
+        int hudY = 33;
+        int iconHeight = 24;
+        int rowSpacing = iconHeight + 6;
+
+        g2d.drawImage(hugBackground, -15, 0, getWidth(), 450, this);
+        drawHudRow(g2d, healthHud, pet.getHealth(), hudX, hudY, iconHeight, 31);
+        drawHudRow(g2d, hungerHud, pet.getHunger(), hudX, hudY + rowSpacing, iconHeight, 31);
+        drawHudRow(g2d, hydrationHud, pet.getHydration(), hudX, hudY + rowSpacing * 2, iconHeight, 31);
+        drawHudRow(g2d, energyHud, pet.getEnergy(), hudX, hudY + rowSpacing * 3, iconHeight, 31);
+
+        if (pet != null && pet.isSick()) {
+            drawSicknessTag(g2d, pet.getCurrentSickness());
+        }
+
         if (!doorHitbox.isHovering())
             g2d.drawImage(doorSprite, 0, 0, getWidth(), getHeight(), this);
 
@@ -153,8 +278,10 @@ public class GamePanel extends JPanel {
         g2d.setColor(new Color(0, 0, 0, 40));
         g2d.fillOval(centerX - 70, centerY + (petSize / 2) - 15, 140, 30);
 
-        // g2d.drawImage(petSprite, drawX, drawY, petSize, petSize, this);
-        catAnimation.draw(g2d, drawX + 15, drawY);
+        SpriteAnimation activeAnimation = (pet != null && pet.isSad()) ? sadCatAnimation : catAnimation;
+        if (activeAnimation != null) {
+            activeAnimation.draw(g2d, drawX + 15, drawY);
+        }
 
         String name = pet.getName();
         g2d.setFont(FontManager.pixelFont(Font.BOLD, 20f));
