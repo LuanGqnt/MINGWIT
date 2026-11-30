@@ -161,7 +161,6 @@ public class InventoryPanel extends JPanel {
 
     private void sellClicked() {
         if (selectedStack != null) {
-            player.addCoins(selectedStack.getItem().getValue());
             SoundManager.playSfx("../assets/sfx/kaching.wav", 0.0f);
             player.removeItemStackQuantity(selectedStack);
 
