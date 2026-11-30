@@ -5,36 +5,37 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 public class InventoryPanel extends JPanel {
 
     private Player player;
     private Pet pet;
     private Runnable onInventoryChanged;
+    private Runnable onClose;
 
     private int rows;
     private int cols;
-    
+
     private BufferedImage bgSprite;
     private BufferedImage inventorySlotsSprite;
-    private BufferedImage sellButtonSprite;
     private BufferedImage useButtonSprite;
-    
+    private BufferedImage closeButtonSprite;
+
+    private JButton closeButton;
     private JPanel actionButtonPanel;
     private ItemStack selectedStack;
-    private List<MouseHitbox> slotHitboxes = new ArrayList<>(); 
+    private List<MouseHitbox> slotHitboxes = new ArrayList<>();
     private int selectedSlotIndex = -1;
     private final Map<String, BufferedImage> itemSpriteCache = new HashMap<>();
 
@@ -45,20 +46,39 @@ public class InventoryPanel extends JPanel {
     private final int gapX = 3;
     private final int gapY = 3;
 
+    // Top-right corner knob position (tune these if your panel is scaled differently)
+    private int closeBtnX = 660;
+    private int closeBtnY = 55;
+    private int closeBtnW = 48;
+    private int closeBtnH = 48;
+
     public InventoryPanel(Player player, Pet pet, int rows, int cols, Runnable onInventoryChanged) {
+        this(player, pet, rows, cols, onInventoryChanged, null);
+    }
+
+    public InventoryPanel(
+            Player player,
+            Pet pet,
+            int rows,
+            int cols,
+            Runnable onInventoryChanged,
+            Runnable onClose
+    ) {
         this.player = player;
         this.pet = pet;
         this.rows = rows;
         this.cols = cols;
         this.onInventoryChanged = onInventoryChanged;
+        this.onClose = onClose;
 
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(800, 600));
+        setSize(800, 600);
 
         bgSprite = SpriteLoader.loadImage("../assets/images/inventory_background.png");
         inventorySlotsSprite = SpriteLoader.loadImage("../assets/images/inventory_slots.png");
         useButtonSprite = SpriteLoader.loadImage("../assets/images/use_button.png");
-        sellButtonSprite = SpriteLoader.loadImage("../assets/images/sell_button.png");
+        closeButtonSprite = SpriteLoader.loadImage("../assets/images/close_button.png");
 
         this.setOpaque(false);
 
@@ -89,7 +109,7 @@ public class InventoryPanel extends JPanel {
                     box.clearHover(InventoryPanel.this);
                 }
                 setCursor(Cursor.getDefaultCursor());
-                repaint();  
+                repaint();
             }
 
             @Override
@@ -109,23 +129,60 @@ public class InventoryPanel extends JPanel {
         addMouseListener(slotMouse);
         addMouseMotionListener(slotMouse);
 
+        // Overlay layer so closeButton can sit at exact coordinates over the corner knob
+        JPanel overlayLayer = new JPanel(null);
+        overlayLayer.setOpaque(false);
+
+        closeButton = createStyledButton(closeButtonSprite);
+        if (closeButtonSprite == null) {
+            closeButton.setText("X");
+            closeButton.setFont(new Font("SansSerif", Font.BOLD, 18));
+        }
+        closeButton.addActionListener(e -> closeClicked());
+        overlayLayer.add(closeButton);
+
+        add(overlayLayer, BorderLayout.CENTER);
+        updateCloseButtonBounds();
+
+        // Bottom USE button bar
         actionButtonPanel = new JPanel();
         actionButtonPanel.setOpaque(false);
         actionButtonPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 63, 0));
 
-        JButton sellButton = createStyledButton(sellButtonSprite);
         JButton useButton = createStyledButton(useButtonSprite);
-
-        sellButton.addActionListener(e -> sellClicked());
         useButton.addActionListener(e -> useClicked());
-        
-        actionButtonPanel.add(sellButton);
+
         actionButtonPanel.add(useButton);
 
         add(actionButtonPanel, BorderLayout.SOUTH);
 
         refresh();
         repaint();
+    }
+
+    private void updateCloseButtonBounds() {
+        if (closeButton != null) {
+            closeButton.setBounds(closeBtnX, closeBtnY, closeBtnW, closeBtnH);
+        }
+    }
+
+    @Override
+    public void doLayout() {
+        super.doLayout();
+        updateCloseButtonBounds();
+    }
+
+    private void closeClicked() {
+        SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
+        selectedSlotIndex = -1;
+        selectedStack = null;
+        setCursor(Cursor.getDefaultCursor());
+
+        if (onClose != null) {
+            onClose.run();
+        } else {
+            setVisible(false);
+        }
     }
 
     private void initSlotHitboxes() {
@@ -159,27 +216,16 @@ public class InventoryPanel extends JPanel {
         repaint();
     }
 
-    private void sellClicked() {
-        if (selectedStack != null) {
-            SoundManager.playSfx("../assets/sfx/kaching.wav", 0.0f);
-            player.removeItemStackQuantity(selectedStack);
-
-            refresh();
-            repaint();
-            if (onInventoryChanged != null) {
-                onInventoryChanged.run();
-            }
-        }
-    }
-
     private void useClicked() {
-        if (selectedStack == null)
+        if (selectedStack == null) {
             return;
+        }
 
         boolean success = selectedStack.use(pet);
-        
-        if (!success)
+
+        if (!success) {
             return;
+        }
 
         player.removeItemStackQuantity(selectedStack);
 
@@ -189,7 +235,6 @@ public class InventoryPanel extends JPanel {
         if (onInventoryChanged != null) {
             onInventoryChanged.run();
         }
-
     }
 
     public void refresh() {
@@ -211,7 +256,7 @@ public class InventoryPanel extends JPanel {
     }
 
     private BufferedImage getItemSprite(String spritePath) {
-       if (spritePath == null || spritePath.isBlank()) {
+        if (spritePath == null || spritePath.isBlank()) {
             return null;
         }
         if (itemSpriteCache.containsKey(spritePath)) {
@@ -310,7 +355,6 @@ public class InventoryPanel extends JPanel {
                         g2d.drawString(name, x + (slotW - nameWidth) / 2, y + 26);
                     }
 
-                    // Stack number in bottom-right corner of the slot
                     String qty = "x" + stack.getQuantity();
                     int qtyWidth = g2d.getFontMetrics().stringWidth(qty);
                     int qtyX = x + slotW - qtyWidth - 6;
