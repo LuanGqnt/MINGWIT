@@ -43,6 +43,8 @@ java Mingwit
 
 ## Team
 
+![Project Screenshot](./assets/images/team.jpg)
+
 - Luis Andrei C. Gequinto – Project Leader, Lead Programmer.
 - Yasmeen E. Ricafrente – Programmer, Documentation, and Composer.
 - Greisa Gwyneth A. Salamo - Programmer, System / Design Lead.
