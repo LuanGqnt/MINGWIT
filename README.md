@@ -558,9 +558,10 @@ namespace src {
 
 class Serializable {
     <<interface>>
-}
+    
 class JFrame
 class JPanel
+}
 
 Window --|> JFrame
 Window ..|> MenuListener
