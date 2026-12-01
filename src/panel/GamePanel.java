@@ -107,7 +107,6 @@ public class GamePanel extends JPanel {
 
         doorHitbox = new MouseHitbox(510, 60, 200, 260, () -> {
             SoundManager.playMusic("../assets/music/fishing_theme.wav", -10.0f);
-            SoundManager.playSfx("../assets/sfx/ambience/lake_water_sound.wav", -10.0f);
             SceneManager.goTo("FISHING");
         }).setHoverSounds(
                 "../assets/sfx/door/door_open.wav",
