@@ -197,7 +197,6 @@ public class FishingPanel extends JPanel {
         backButton.addActionListener(e -> {
             hideCatchOverlay();
             resetFishingState();
-            SoundManager.stopAllSfx();
             SoundManager.playMusic("../assets/music/mingwit_main_theme.wav", -10.0f);
             SceneManager.goTo("GAME");
         });
