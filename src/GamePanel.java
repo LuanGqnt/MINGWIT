@@ -1,16 +1,26 @@
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.InputMap;
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import java.awt.event.MouseEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
 
@@ -38,6 +48,7 @@ public class GamePanel extends JPanel {
     private SpriteAnimation sadCatAnimation;
 
     private InventoryPanel inventoryPanel;
+    private ChecklistPanel checklistPanel;
     private BufferedImage bgSprite;
 
     private HudStatSprites healthHud;
@@ -45,6 +56,9 @@ public class GamePanel extends JPanel {
     private HudStatSprites hydrationHud;
     private HudStatSprites energyHud;
     private BufferedImage hugBackground;
+
+    private BufferedImage homeButtonSprite;;
+    private BufferedImage checklistButtonSprite;
 
     private boolean DEBUG_HITBOX = false;
 
@@ -71,6 +85,9 @@ public class GamePanel extends JPanel {
         hungerHud = new HudStatSprites("hunger", 40, 39);
         hydrationHud = new HudStatSprites("hydration", 36, 39);
         energyHud = new HudStatSprites("energy", 36, 39);
+
+        homeButtonSprite = SpriteLoader.loadImage("../assets/images/home_button.png");
+        checklistButtonSprite = SpriteLoader.loadImage("../assets/images/checked.png");
 
         catAnimation = SpriteLoader.loadAnimation(
             pet.getSpritePath(),
@@ -104,32 +121,75 @@ public class GamePanel extends JPanel {
             SceneManager.goTo("FISHING");
         }).setHoverSounds(
                 "../assets/sfx/door_open.wav",
-                "../assets/sfx/door_close.wav").setBlockClicks(() -> inventoryPanel.isVisible());
+                "../assets/sfx/door_close.wav").setBlockClicks(() -> inventoryPanel.isVisible() || checklistPanel.isVisible());
 
         inventoryBagHitbox = new MouseHitbox(20, 450, 90, 100, () -> {
             toggleInventory();
         }).setHoverSounds(
                 "../assets/sfx/bag_open.wav",
-                "../assets/sfx/bag_close.wav").setBlockClicks(() -> inventoryPanel.isVisible());
+                "../assets/sfx/bag_close.wav").setBlockClicks(() -> inventoryPanel.isVisible() || checklistPanel.isVisible());
         MouseAdapter hitboxMouse = doorHitbox.createMouseAdapter(
                 this,
                 inventoryBagHitbox);
         addMouseListener(hitboxMouse);
         addMouseMotionListener(hitboxMouse);
 
-        // Center
+        JLayeredPane layeredPane = new JLayeredPane();
+        layeredPane.setOpaque(false);
+
+        JPanel hudLayer = new JPanel(new BorderLayout());
+        hudLayer.setOpaque(false);
+
+        JButton homeButton = createStyledButton(homeButtonSprite);
+        JButton checklistButton = createStyledButton(checklistButtonSprite);
+
+        homeButton.addActionListener(e -> {
+            pet.stopDecay();
+            SoundManager.playMusic("../assets/music/main_menu_theme.wav", -10.0f); 
+            SceneManager.goTo("SAVES");
+        });
+        checklistButton.addActionListener(e -> toggleChecklist());
+
+        JPanel rightButtonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightButtonsPanel.setOpaque(false);
+        rightButtonsPanel.add(checklistButton);
+        rightButtonsPanel.add(homeButton);
+
+        JPanel topHudBar = new JPanel(new BorderLayout());
+        topHudBar.setOpaque(false);
+        topHudBar.setBorder(BorderFactory.createEmptyBorder(20, 20, 0, 0));
+        topHudBar.add(rightButtonsPanel, BorderLayout.EAST);
+
+        hudLayer.add(topHudBar, BorderLayout.NORTH);
+
         inventoryPanel = new InventoryPanel(player, pet, 5, 7, () -> {
             repaint();
         });
-        inventoryPanel.setBounds(0, 0, 800, 600);
         inventoryPanel.setVisible(false);
 
-        JPanel centerPanel = new JPanel(new BorderLayout());
-        centerPanel.setOpaque(false);
-        centerPanel.add(inventoryPanel, BorderLayout.CENTER);
+        checklistPanel = new ChecklistPanel(player, () -> {
+            checklistPanel.setVisible(false);
+            repaint();
+        });
+        checklistPanel.setVisible(false);
 
-        add(centerPanel, BorderLayout.CENTER);
+        layeredPane.add(hudLayer, JLayeredPane.DEFAULT_LAYER);
+        layeredPane.add(inventoryPanel, JLayeredPane.MODAL_LAYER);
+        layeredPane.add(checklistPanel, JLayeredPane.MODAL_LAYER);
 
+        layeredPane.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                int w = layeredPane.getWidth();
+                int h = layeredPane.getHeight();
+                hudLayer.setBounds(0, 0, w, h);
+                inventoryPanel.setBounds(0, 0, w, h);
+                hudLayer.revalidate();
+                inventoryPanel.revalidate();
+            }
+        });
+
+        add(layeredPane, BorderLayout.CENTER);            
         if (pet != null) {
             pet.startDecay(10000, 1, this::repaint);
         }
@@ -148,15 +208,36 @@ public class GamePanel extends JPanel {
                 toggleInventory();
             }
         });
+
+        inputMap.put(KeyStroke.getKeyStroke("Q"), "toggleChecklist");
+        actionMap.put("toggleChecklist", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                toggleChecklist();
+            }
+        });
     }
 
     private void toggleInventory() {
         boolean nextState = !inventoryPanel.isVisible();
 
+        if(checklistPanel.isVisible()) return;
+
         inventoryPanel.refresh();
         inventoryPanel.setVisible(nextState);
         inventoryPanel.revalidate();
         inventoryPanel.repaint();
+    }
+
+    private void toggleChecklist() {
+        boolean nextState = !checklistPanel.isVisible();
+        
+        if(inventoryPanel.isVisible()) return;
+
+        checklistPanel.refresh();
+        checklistPanel.setVisible(nextState);
+        checklistPanel.revalidate();
+        checklistPanel.repaint();
     }
 
     private void drawHudRow(Graphics2D g2d, HudStatSprites hud, double value0To100, int startX, int y, int targetHeight, int columnStep) {
@@ -189,6 +270,47 @@ public class GamePanel extends JPanel {
                 g2d.drawImage(icon, x, y, drawW, drawH, this);
             }
         }
+    }
+
+    private JButton createStyledButton(BufferedImage buttonSprite) {
+        JButton button = new JButton();
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        if (buttonSprite != null) {
+            BufferedImage normalSprite = SpriteLoader.scaleImage(buttonSprite, 1.0f);
+            BufferedImage hoverSprite = SpriteLoader.scaleImage(buttonSprite, 1.2f);
+
+            ImageIcon normalIcon = new ImageIcon(normalSprite);
+            ImageIcon hoverIcon = new ImageIcon(hoverSprite);
+
+            button.setPreferredSize(new Dimension(hoverIcon.getIconWidth(), hoverIcon.getIconHeight()));
+            button.setIcon(normalIcon);
+            button.setHorizontalTextPosition(JButton.CENTER);
+            button.setVerticalTextPosition(JButton.CENTER);
+
+            button.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    if(inventoryPanel.isVisible() || checklistPanel.isVisible()) return;
+                    button.setIcon(hoverIcon);
+                    SoundManager.playSfx("../assets/sfx/button_hover.wav", 0f);
+                }
+                
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    button.setIcon(normalIcon);
+                }
+            });
+        }
+
+        return button;
     }
 
     private void drawSicknessTag(Graphics2D g2d, String sickness) {

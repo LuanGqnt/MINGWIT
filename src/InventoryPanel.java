@@ -244,6 +244,15 @@ public class InventoryPanel extends JPanel {
             return;
         }
 
+        if (selectedStack.getItem() instanceof Fish) {
+            player.completeQuest(Player.QUEST_FOOD);
+        } else if (selectedStack.getItem() instanceof Water) {
+            player.completeQuest(Player.QUEST_WATER);
+        } else if (selectedStack.getItem() instanceof Medicine) {
+            player.completeQuest(Player.QUEST_MEDICINE);
+           
+        }
+
         player.removeItemStackQuantity(selectedStack);
 
         refresh();
@@ -352,90 +361,90 @@ public class InventoryPanel extends JPanel {
     }
 
     private void drawHoverTooltip(Graphics2D g2d) {
-    if (!isVisible() || hoveredSlotIndex < 0 || hoveredSlotIndex >= rows * cols) {
-        return;
-    }
-    if (cursorPoint.x < 0 || cursorPoint.y < 0) {
-        return;
-    }
-
-    ItemStack stack = player.getInventorySlot(hoveredSlotIndex);
-    if (stack == null || stack.getQuantity() <= 0 || stack.getItem() == null) {
-        return;
-    }
-
-    List<String> lines = buildTooltipLines(stack.getItem());
-    if (lines.isEmpty()) {
-        return;
-    }
-
-    Font prevFont = g2d.getFont();
-    Font titleFont = FontManager.pixelFont(Font.BOLD, 12f);
-    Font bodyFont = FontManager.pixelFont(Font.PLAIN, 11f);
-
-    g2d.setFont(titleFont);
-    FontMetrics titleFm = g2d.getFontMetrics();
-    g2d.setFont(bodyFont);
-    FontMetrics bodyFm = g2d.getFontMetrics();
-
-    int maxTextW = titleFm.stringWidth(lines.get(0));
-    int totalTextH = titleFm.getHeight();
-
-    for (int i = 1; i < lines.size(); i++) {
-        maxTextW = Math.max(maxTextW, bodyFm.stringWidth(lines.get(i)));
-        totalTextH += bodyFm.getHeight() + 3;
-    }
-
-    int padX = 10;
-    int padY = 8;
-    int boxW = maxTextW + padX * 2;
-    int boxH = totalTextH + padY * 2;
-
-    int boxX = cursorPoint.x + 14;
-    int boxY = cursorPoint.y + 14;
-
-    if (boxX + boxW > getWidth() - 6) {
-        boxX = cursorPoint.x - boxW - 10;
-    }
-    if (boxY + boxH > getHeight() - 6) {
-        boxY = cursorPoint.y - boxH - 10;
-    }
-    boxX = Math.max(6, boxX);
-    boxY = Math.max(6, boxY);
-
-    // Drop shadow + rich brown card + warm trim
-    g2d.setColor(new Color(24, 12, 6, 150));
-    g2d.fillRoundRect(boxX + 3, boxY + 3, boxW, boxH, 8, 8);
-
-    g2d.setColor(new Color(58, 35, 22, 240));
-    g2d.fillRoundRect(boxX, boxY, boxW, boxH, 8, 8);
-
-    g2d.setColor(new Color(168, 122, 82, 210));
-    g2d.drawRoundRect(boxX, boxY, boxW, boxH, 8, 8);
-
-    int textX = boxX + padX;
-    int currentY = boxY + padY + titleFm.getAscent();
-
-    g2d.setFont(titleFont);
-    g2d.setColor(new Color(255, 224, 150));
-    g2d.drawString(lines.get(0), textX, currentY);
-
-    g2d.setFont(bodyFont);
-    for (int i = 1; i < lines.size(); i++) {
-        currentY += bodyFm.getHeight() + 3;
-        String line = lines.get(i);
-        if (line.startsWith("Feed:") || line.startsWith("Hydration:")) {
-            g2d.setColor(new Color(162, 242, 178));
-        } else if (line.startsWith("Cures:")) {
-            g2d.setColor(new Color(255, 165, 145));
-        } else {
-            g2d.setColor(new Color(245, 232, 212));
+        if (!isVisible() || hoveredSlotIndex < 0 || hoveredSlotIndex >= rows * cols) {
+            return;
         }
-        g2d.drawString(line, textX, currentY);
-    }
+        if (cursorPoint.x < 0 || cursorPoint.y < 0) {
+            return;
+        }
 
-    g2d.setFont(prevFont);
-}
+        ItemStack stack = player.getInventorySlot(hoveredSlotIndex);
+        if (stack == null || stack.getQuantity() <= 0 || stack.getItem() == null) {
+            return;
+        }
+
+        List<String> lines = buildTooltipLines(stack.getItem());
+        if (lines.isEmpty()) {
+            return;
+        }
+
+        Font prevFont = g2d.getFont();
+        Font titleFont = FontManager.pixelFont(Font.BOLD, 12f);
+        Font bodyFont = FontManager.pixelFont(Font.PLAIN, 11f);
+
+        g2d.setFont(titleFont);
+        FontMetrics titleFm = g2d.getFontMetrics();
+        g2d.setFont(bodyFont);
+        FontMetrics bodyFm = g2d.getFontMetrics();
+
+        int maxTextW = titleFm.stringWidth(lines.get(0));
+        int totalTextH = titleFm.getHeight();
+
+        for (int i = 1; i < lines.size(); i++) {
+            maxTextW = Math.max(maxTextW, bodyFm.stringWidth(lines.get(i)));
+            totalTextH += bodyFm.getHeight() + 3;
+        }
+
+        int padX = 10;
+        int padY = 8;
+        int boxW = maxTextW + padX * 2;
+        int boxH = totalTextH + padY * 2;
+
+        int boxX = cursorPoint.x + 14;
+        int boxY = cursorPoint.y + 14;
+
+        if (boxX + boxW > getWidth() - 6) {
+            boxX = cursorPoint.x - boxW - 10;
+        }
+        if (boxY + boxH > getHeight() - 6) {
+            boxY = cursorPoint.y - boxH - 10;
+        }
+        boxX = Math.max(6, boxX);
+        boxY = Math.max(6, boxY);
+
+        // Drop shadow + rich brown card + warm trim
+        g2d.setColor(new Color(24, 12, 6, 150));
+        g2d.fillRoundRect(boxX + 3, boxY + 3, boxW, boxH, 8, 8);
+
+        g2d.setColor(new Color(58, 35, 22, 240));
+        g2d.fillRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+        g2d.setColor(new Color(168, 122, 82, 210));
+        g2d.drawRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+        int textX = boxX + padX;
+        int currentY = boxY + padY + titleFm.getAscent();
+
+        g2d.setFont(titleFont);
+        g2d.setColor(new Color(255, 224, 150));
+        g2d.drawString(lines.get(0), textX, currentY);
+
+        g2d.setFont(bodyFont);
+        for (int i = 1; i < lines.size(); i++) {
+            currentY += bodyFm.getHeight() + 3;
+            String line = lines.get(i);
+            if (line.startsWith("Feed:") || line.startsWith("Hydration:")) {
+                g2d.setColor(new Color(162, 242, 178));
+            } else if (line.startsWith("Cures:")) {
+                g2d.setColor(new Color(255, 165, 145));
+            } else {
+                g2d.setColor(new Color(245, 232, 212));
+            }
+            g2d.drawString(line, textX, currentY);
+        }
+
+        g2d.setFont(prevFont);
+    }
 
     @Override
     protected void paintComponent(Graphics g) {

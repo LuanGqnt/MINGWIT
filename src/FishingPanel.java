@@ -311,6 +311,7 @@ public class FishingPanel extends JPanel {
         }
 
         player.addItem(catchedItem);
+        player.completeQuest(Player.QUEST_FISHING);
         SoundManager.playSfx("../assets/sfx/fishing_catch.wav", -15.0f);
 
         currentState = FishingState.WAITING_FOR_CAST;
