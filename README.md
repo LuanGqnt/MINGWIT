@@ -117,9 +117,16 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 ---
 config:
   layout: elk
-  theme: redux-color
+  theme: base
   themeVariables:
-    background: "#ffffff"
+    background: "#FFFDF8"
+    primaryColor: "#FFF4E0"
+    primaryBorderColor: "#C9853A"
+    primaryTextColor: "#3B2A1E"
+    lineColor: "#8A6A52"
+    textColor: "#3B2A1E"
+    fontFamily: "Trebuchet MS, Arial, sans-serif"
+  themeCSS: "&{background-color: #FFFDF8 !important;}"
   class:
     hideEmptyMembersBox: true
 ---
