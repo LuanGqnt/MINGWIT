@@ -7,6 +7,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -20,6 +21,9 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 
 public class InventoryPanel extends JPanel {
+
+    private static final int BASE_WIDTH = 800;
+    private static final int BASE_HEIGHT = 600;
 
     private Player player;
     private Pet pet;
@@ -44,13 +48,13 @@ public class InventoryPanel extends JPanel {
     private final Map<String, BufferedImage> itemSpriteCache = new HashMap<>();
 
     private final int startX = 165;
-    private final int startY = 120;
+    private final int startY = 128;
     private final int slotW = 67;
     private final int slotH = 63;
     private final int gapX = 3;
-    private final int gapY = 3;
+    private final int gapY = 6;
 
-    // Top-right corner knob position (tune these if your panel is scaled differently)
+    // Top-right corner knob position in 800x600 design space
     private int closeBtnX = 660;
     private int closeBtnY = 55;
     private int closeBtnW = 48;
@@ -76,8 +80,8 @@ public class InventoryPanel extends JPanel {
         this.onClose = onClose;
 
         setLayout(new BorderLayout());
-        setPreferredSize(new Dimension(800, 600));
-        setSize(800, 600);
+        setPreferredSize(new Dimension(BASE_WIDTH, BASE_HEIGHT));
+        setSize(BASE_WIDTH, BASE_HEIGHT);
 
         bgSprite = SpriteLoader.loadImage("../assets/images/inventory_background.png");
         inventorySlotsSprite = SpriteLoader.loadImage("../assets/images/inventory_slots.png");
@@ -94,6 +98,7 @@ public class InventoryPanel extends JPanel {
                 if (!isVisible()) {
                     return;
                 }
+                syncSlotHitboxBounds();
                 cursorPoint = e.getPoint();
                 int foundIndex = -1;
                 boolean anyHovered = false;
@@ -129,6 +134,7 @@ public class InventoryPanel extends JPanel {
                 if (!isVisible()) {
                     return;
                 }
+                syncSlotHitboxBounds();
                 cursorPoint = e.getPoint();
                 for (int i = 0; i < slotHitboxes.size(); i++) {
                     MouseHitbox box = slotHitboxes.get(i);
@@ -145,7 +151,7 @@ public class InventoryPanel extends JPanel {
         addMouseListener(slotMouse);
         addMouseMotionListener(slotMouse);
 
-        // Overlay layer so closeButton can sit at exact coordinates over the corner knob
+        // Overlay layer so closeButton can sit at scaled coordinates over the corner knob
         JPanel overlayLayer = new JPanel(null);
         overlayLayer.setOpaque(false);
 
@@ -176,15 +182,44 @@ public class InventoryPanel extends JPanel {
         repaint();
     }
 
+    private double getScaleX() {
+        return (getWidth() > 0 ? getWidth() : BASE_WIDTH) / (double) BASE_WIDTH;
+    }
+
+    private double getScaleY() {
+        return (getHeight() > 0 ? getHeight() : BASE_HEIGHT) / (double) BASE_HEIGHT;
+    }
+
+    private Rectangle getSlotBounds(int row, int col) {
+        double sx = getScaleX();
+        double sy = getScaleY();
+
+        int x = (int) Math.round((startX + col * (slotW + gapX)) * sx);
+        int y = (int) Math.round((startY + row * (slotH + gapY)) * sy);
+        int w = (int) Math.round(slotW * sx);
+        int h = (int) Math.round(slotH * sy);
+
+        return new Rectangle(x, y, w, h);
+    }
+
     private void updateCloseButtonBounds() {
         if (closeButton != null) {
-            closeButton.setBounds(closeBtnX, closeBtnY, closeBtnW, closeBtnH);
+            double sx = getScaleX();
+            double sy = getScaleY();
+
+            int x = (int) Math.round(closeBtnX * sx);
+            int y = (int) Math.round(closeBtnY * sy);
+            int w = (int) Math.round(closeBtnW * sx);
+            int h = (int) Math.round(closeBtnH * sy);
+
+            closeButton.setBounds(x, y, w, h);
         }
     }
 
     @Override
     public void doLayout() {
         super.doLayout();
+        syncSlotHitboxBounds();
         updateCloseButtonBounds();
     }
 
@@ -208,14 +243,41 @@ public class InventoryPanel extends JPanel {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 final int slotIndex = row * cols + col;
-                int x = startX + col * (slotW + gapX);
-                int y = startY + row * (slotH + gapY);
+                Rectangle bounds = getSlotBounds(row, col);
 
-                MouseHitbox hitbox = new MouseHitbox(x, y, slotW, slotH, () -> {
-                    onSlotClicked(slotIndex);
-                }).setBlockClicks(() -> !isVisible());
+                MouseHitbox hitbox = new MouseHitbox(
+                        bounds.x, bounds.y, bounds.width, bounds.height,
+                        () -> onSlotClicked(slotIndex)
+                ).setBlockClicks(() -> !isVisible());
 
                 slotHitboxes.add(hitbox);
+            }
+        }
+    }
+
+    private void syncSlotHitboxBounds() {
+        if (slotHitboxes.size() != rows * cols) {
+            initSlotHitboxes();
+            return;
+        }
+
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                final int slotIndex = row * cols + col;
+                Rectangle bounds = getSlotBounds(row, col);
+                MouseHitbox existing = slotHitboxes.get(slotIndex);
+
+                boolean wasHovering = existing != null && existing.isHovering();
+                MouseHitbox updated = new MouseHitbox(
+                        bounds.x, bounds.y, bounds.width, bounds.height,
+                        () -> onSlotClicked(slotIndex)
+                ).setBlockClicks(() -> !isVisible());
+
+                if (wasHovering && cursorPoint.x >= 0 && cursorPoint.y >= 0) {
+                    updated.updateHover(cursorPoint, null);
+                }
+
+                slotHitboxes.set(slotIndex, updated);
             }
         }
     }
@@ -250,7 +312,6 @@ public class InventoryPanel extends JPanel {
             player.completeQuest(Player.QUEST_WATER);
         } else if (selectedStack.getItem() instanceof Medicine) {
             player.completeQuest(Player.QUEST_MEDICINE);
-           
         }
 
         player.removeItemStackQuantity(selectedStack);
@@ -277,6 +338,7 @@ public class InventoryPanel extends JPanel {
             selectedStack = null;
         }
 
+        syncSlotHitboxBounds();
         revalidate();
         repaint();
     }
@@ -412,7 +474,6 @@ public class InventoryPanel extends JPanel {
         boxX = Math.max(6, boxX);
         boxY = Math.max(6, boxY);
 
-        // Drop shadow + rich brown card + warm trim
         g2d.setColor(new Color(24, 12, 6, 150));
         g2d.fillRoundRect(boxX + 3, boxY + 3, boxW, boxH, 8, 8);
 
@@ -451,11 +512,14 @@ public class InventoryPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
 
+        syncSlotHitboxBounds();
+        updateCloseButtonBounds();
+
         int inventoryWidth = getWidth();
         int inventoryHeight = getHeight();
 
         g2d.setColor(new Color(0, 0, 0, 140));
-        g2d.fillRect(0, 0, getWidth(), getHeight());
+        g2d.fillRect(0, 0, inventoryWidth, inventoryHeight);
 
         if (bgSprite != null) {
             g2d.drawImage(bgSprite, 0, 0, inventoryWidth, inventoryHeight, this);
@@ -464,14 +528,20 @@ public class InventoryPanel extends JPanel {
             g2d.drawImage(inventorySlotsSprite, 0, 0, inventoryWidth, inventoryHeight, this);
         }
 
-        int iconSize = 42;
-        g2d.setFont(FontManager.pixelFont(Font.BOLD, 11f));
+        double sx = getScaleX();
+        double sy = getScaleY();
+        int iconSize = (int) Math.round(42 * Math.min(sx, sy));
+        float qtyFontSize = (float) Math.max(9.0, 11.0 * Math.min(sx, sy));
+        g2d.setFont(FontManager.pixelFont(Font.BOLD, qtyFontSize));
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 int slotIndex = row * cols + col;
-                int x = startX + col * (slotW + gapX);
-                int y = startY + row * (slotH + gapY);
+                Rectangle bounds = getSlotBounds(row, col);
+                int x = bounds.x;
+                int y = bounds.y;
+                int w = bounds.width;
+                int h = bounds.height;
 
                 ItemStack stack = player.getInventorySlot(slotIndex);
                 if (stack != null && stack.getQuantity() > 0) {
@@ -482,20 +552,20 @@ public class InventoryPanel extends JPanel {
 
                     BufferedImage sprite = getItemSprite(spritePath);
                     if (sprite != null) {
-                        int iconX = x + (slotW - iconSize) / 2;
-                        int iconY = y + 5;
+                        int iconX = x + (w - iconSize) / 2;
+                        int iconY = y + (int) Math.round(5 * sy);
                         g2d.drawImage(sprite, iconX, iconY, iconSize, iconSize, this);
-                    } else {
+                    } else if (stack.getItem() != null) {
                         String name = stack.getItem().getName();
                         g2d.setColor(Color.WHITE);
                         int nameWidth = g2d.getFontMetrics().stringWidth(name);
-                        g2d.drawString(name, x + (slotW - nameWidth) / 2, y + 26);
+                        g2d.drawString(name, x + (w - nameWidth) / 2, y + (int) Math.round(26 * sy));
                     }
 
                     String qty = "x" + stack.getQuantity();
                     int qtyWidth = g2d.getFontMetrics().stringWidth(qty);
-                    int qtyX = x + slotW - qtyWidth - 6;
-                    int qtyY = y + slotH - 5;
+                    int qtyX = x + w - qtyWidth - (int) Math.round(6 * sx);
+                    int qtyY = y + h - (int) Math.round(5 * sy);
 
                     g2d.setColor(new Color(0, 0, 0, 190));
                     g2d.drawString(qty, qtyX + 1, qtyY + 1);
@@ -506,7 +576,7 @@ public class InventoryPanel extends JPanel {
 
                 if (slotIndex == selectedSlotIndex) {
                     g2d.setColor(new Color(255, 255, 255, 200));
-                    g2d.drawRect(x + 1, y + 1, slotW - 3, slotH - 3);
+                    g2d.drawRect(x + 1, y + 1, Math.max(1, w - 3), Math.max(1, h - 3));
                 }
             }
         }

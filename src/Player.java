@@ -50,7 +50,7 @@ public class Player implements Serializable {
 
     public void addItem(Item newItem) {
         for (ItemStack slot : inventory) {
-            if (slot.getItem().getName() == newItem.getName()) {
+            if (slot.getItem().getName().equals(newItem.getName())) {
                 slot.addQuantity(1);
                 return;
             }
