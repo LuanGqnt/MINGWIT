@@ -554,13 +554,11 @@ namespace src {
         WAITING_FOR_BITE
         REELING
     }
-}
-
-class JFrame
-class JPanel
-
-class Serializable {
-    <<interface>>
+    class JFrame
+    class JPanel
+    class Serializable {
+        <<interface>>
+    }
 }
 
 Window --|> JFrame
