@@ -114,8 +114,8 @@ public class SavePanel extends JPanel {
                 Player p = save.getPlayer();
                 Pet pet = save.getPet();
                 slotButtons[i].setText(String.format(
-                        "<html><center>Slot %d — %s<br><font color='#F5E6CC'>Coins: %d  |  Hunger: %d/100  |  Hydration: %d/100</font></center></html>",
-                        i + 1, pet.getName(), p.getCoins(), pet.getHunger(), pet.getHydration()));
+                        "<html><center>Slot %d — %s<br><font color='#F5E6CC'>Hunger: %d/100  |  Hydration: %d/100</font></center></html>",
+                        i + 1, pet.getName(), pet.getHunger(), pet.getHydration()));
             } else {
                 slotButtons[i].setText("Slot " + (i + 1) + " — Empty");
             }
