@@ -103,14 +103,14 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 
 | Concept | Where it is used |
 |---|---|
-| 🧩 **Classes and Objects** | MINGWIT is built from classes that each represent one part of the game, such as `Pet`, `Player`, `Item`, `ItemStack`, `SaveFile`, and the screen panels. Objects are created from these classes while the game runs. For example, when the player makes a new pet, `Window` creates a `Pet` object with its name and a `Player` object, then stores both in a `SaveFile` object. Fish caught in `FishingPanel` are created as `Fish` objects through `Fish.roll()`, and each one has its own name, rarity, and feed amount. |
-| ⚙️ **Methods** | Methods define what each object can do. `Pet` has `feed()`, `giveWater()`, and `giveMedicine()` to care for the pet. `Player` has `addCoins()`, `addScore()`, and `addItem()` to track progress. The panels handle user actions with methods like `sellClicked()`, `useClicked()`, and `catchFish()`. Static methods are used for shared helpers that don't need an object, such as `SceneManager.goTo()`, `SoundManager.playSfx()`, `SaveStorage.saveAll()`, and `SpriteLoader.loadImage()`. |
-| 🩹 **Encapsulation** | All attributes in Mingwit are private, like the `hunger`, `hydration`, and `energy` of `Pet` and the `coins` and `inventory` of `Player`. Other classes can only read them through public getters like `getHunger()` and `getCoins()`, and can only change them through methods like `feed()`, `addCoins()`, and `removeQuantity()`. This lets each class enforce its own rules, such as keeping hunger within a valid range. Internal logic is also kept private, such as `triggerBite()` and `resetFishingState()` in `FishingPanel`, so other classes can't call it. |
-| 🧬 **Inheritance** | `Fish` and `Medication` both inherit from the abstract class `Item`. They reuse its `name`, `value`, and `description` attributes and add their own fields: `Fish` adds `rarity` and `feedAmount`, and `Medication` adds `dosage` and `schedule`. The game also inherits from Java Swing. `Window` extends `JFrame`, and every screen, including `MainMenuPanel`, `GamePanel`, `FishingPanel`, and `InventoryPanel`, extends `JPanel`. They get built-in window and drawing behavior without rewriting it. |
-| 🎭  **Polymorphism** | `Fish` and `Medication` both override the `use(Pet pet)` method from `Item`. A fish feeds the pet, while a medication heals it and records a dose. `ItemStack` simply calls `item.use(pet)`, and Java picks the correct version at runtime. Because of this, one inventory list can hold both types of items. Each panel also overrides `paintComponent()` to draw its own screen, and `MainMenuPanel` calls `onPlayClicked()` through the `MenuListener` interface without knowing that `Window` is the class handling it. |
-| 🪄 **Abstraction** | The abstract class `Item` declares `use(Pet pet)` without implementing it. That leaves the details to its subclasses. The interfaces `MenuListener` and `OnPetCreated` only state which methods a class must provide. Helper classes hide complicated work behind simple calls: `SceneManager` handles screen switching, `SaveStorage` handles file saving and loading, `SoundManager` handles audio, and `MouseHitbox` handles click detection. The `FishingState` enumeration reduces fishing to three clear states: waiting for a cast, waiting for a bite, and reeling |
-| 🚨 **Exception Handling** | Exception handling protects the game from crashing when external resources fail. `SaveStorage.loadAll()` and `saveAll()` read and write the save file at `SAVE_FILE_PATH`, so they catch an `IOException` when the file is missing or damaged and return empty save slots instead. `SpriteLoader.loadImage()` catches errors when an image file can't be found. `SoundManager.playMusic()` and `playSfx()` catch audio errors like `LineUnavailableException`. If a sound fails, the game keeps running without it. |
-| 	🗃️ **Arrays / Data Handling** | Mingwit uses arrays for fixed-size data and collections for data that changes size. Arrays include `SaveFile[]` saves, which holds the save slots, `JButton[]` `slotButtons` in `SavePanel`, and `BufferedImage[] frames` in `SpriteAnimation`, which stores animation frames. Collections include the player's inventory, a `List<ItemStack>`, and `List<MouseHitbox> slotHitboxes` for the clickable inventory slots. `InventoryPanel` also keeps a `Map<String, BufferedImage> itemSpriteCache`, so item images load once and are reused. Game data is kept between sessions by saving the `SaveFile` array through `SaveStorage`. |
+| 🧩 **Classes and Objects** | Game parts are classes like `Pet`, `Player`, `Item`, and `SaveFile`. New objects are made when a pet is created or an item is caught. |
+| ⚙️ **Methods** | `Pet` uses `feed()`, `hydrate()`, and `giveMedicine()`. Static methods like `SceneManager.goTo()` and `SoundManager.playSfx()` handle shared tasks.|
+| 🩹 **Encapsulation** |Fields like the pet's `health` and `hunger` are private. They can only be changed through getters, setters, and methods like `feed()`. |
+| 🧬 **Inheritance** | `Fish`, `Water`, and `Medicine` extend `Item`. `Window` extends `JFrame`, and all panels extend `JPanel`. |
+| 🎭  **Polymorphism** | 	Each item overrides `use(Pet)`: `Fish` feeds, `Water` hydrates, and `Medicine` cures. `ItemStack` calls `item.use(pet)`, and Java picks the right one. |
+| 🪄 **Abstraction** | The abstract `Item` class and the `MenuListener` and `OnPetCreated` interfaces define behavior without details. `SaveStorage` and `SoundManager` hide complex work. |
+| 🚨 **Exception Handling** | `SaveStorage` catches file errors when loading saves. `SpriteLoader` and `SoundManager` catch missing-file and audio errors so the game doesn't crash. |
+| 	🗃️ **Arrays / Data Handling** | Arrays store save slots `(SaveFile[])` and animation frames. A `List<ItemStack>` holds the inventory, and a `Map` tracks quests. |
 
 ## 📊 UML Diagram
 ```mermaid
@@ -118,6 +118,8 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 config:
   layout: elk
   theme: redux-color
+  themeVariables:
+    background: "#ffffff"
   class:
     hideEmptyMembersBox: true
 ---
