@@ -161,8 +161,7 @@ public class GamePanel extends JPanel {
         inventoryPanel.repaint();
     }
 
-    private void drawHudRow(Graphics2D g2d, HudStatSprites hud, double value0To100,
-                                        int startX, int y, int targetHeight, int columnStep) {
+    private void drawHudRow(Graphics2D g2d, HudStatSprites hud, double value0To100, int startX, int y, int targetHeight, int columnStep) {
         if (hud == null) {
             return;
         }
@@ -264,7 +263,7 @@ public class GamePanel extends JPanel {
         drawHudRow(g2d, energyHud, pet.getEnergy(), hudX, hudY + rowSpacing * 3, iconHeight, 31);
 
         if (pet != null && pet.isSick()) {
-            drawSicknessTag(g2d, pet.getCurrentSickness());
+            drawSicknessTag(g2d, pet.getSickness());
         }
 
         if (!doorHitbox.isHovering())

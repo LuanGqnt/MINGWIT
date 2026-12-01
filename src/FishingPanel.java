@@ -240,7 +240,7 @@ public class FishingPanel extends JPanel {
             currentState = FishingState.WAITING_FOR_CAST;
             repaint();
         } else if (currentState == FishingState.REELING) {
-            catchFish();
+            catchItem();
         }
     }
 
@@ -293,33 +293,44 @@ public class FishingPanel extends JPanel {
         repaint();
     }
 
-    private void catchFish() {
+    private void catchItem() {
         if (biteTimer != null) {
             biteTimer.stop();
         }
 
-        Fish catchedFish = Fish.rollRandomFish();
-        player.addItem(catchedFish);
+        Item catchedItem;
+
+        int roll = random.nextInt(100); // 0 to 99
+
+        if (roll < 60) {
+            catchedItem = Fish.rollRandomFish();
+        } else if (roll < 80) {
+            catchedItem = Water.rollRandomWater();
+        } else {
+            catchedItem = Medicine.rollRandomMedicine();
+        }
+
+        player.addItem(catchedItem);
         SoundManager.playSfx("../assets/sfx/fishing_catch.wav", -15.0f);
 
         currentState = FishingState.WAITING_FOR_CAST;
-        statusMessage = "You caught a " + catchedFish.getName() + "! Click water to cast again.";
+        statusMessage = "You caught a " + catchedItem.getName() + "! Click water to cast again.";
 
-        showCatchOverlay(catchedFish);
+        showCatchOverlay(catchedItem);
     }
 
-    private void showCatchOverlay(Fish caughtFish) {
+    private void showCatchOverlay(Item caughtItem) {
         hideCatchOverlay();
 
-        BufferedImage fishImage = (caughtFish.getSpritePath() != null)
-            ? SpriteLoader.loadImage(caughtFish.getSpritePath())
+        BufferedImage itemImage = (caughtItem.getSpritePath() != null)
+            ? SpriteLoader.loadImage(caughtItem.getSpritePath())
             : null;
 
-        String rarityLabel = (caughtFish.getRarity() != null)
-            ? caughtFish.getRarity().toString()
+        String rarityLabel = (caughtItem.getRarity() != null)
+            ? caughtItem.getRarity().toString()
             : "Common";
 
-        catchOverlay = new CatchOverlayPanel(caughtFish.getName(), rarityLabel, fishImage, e -> {
+        catchOverlay = new CatchOverlayPanel(caughtItem.getName(), rarityLabel, itemImage, e -> {
             hideCatchOverlay();
             repaint();
         });

@@ -16,8 +16,8 @@ public class Pet implements Serializable {
         "Feline Upper Respiratory Infection",
         "Urinary Tract Infection"
     };
-    private int sicknessCounter = 5;
-    private String currentSickness = null;
+    private int sicknessCounter = 10;
+    private String sickness = "";
 
     private Timer decayTimer;
 
@@ -30,51 +30,41 @@ public class Pet implements Serializable {
         this.hydration = 50;
         this.health = 100;
         this.energy = 50;
+        this.sickness = "";
         this.spritePath = spritePath;
         this.sadSpritePath = sadSpritePath;
     }
 
-    public boolean feed(int feedAmount) {
+    public boolean feed(int feedAmount, int heartAmount) {
         if (hunger >= 100)
             return false;
 
-        hunger = clamp(hunger + feedAmount);
-        energy = clamp(energy + 10);
+        setHunger(getHunger() + feedAmount);
+        setEnergy(getEnergy() + feedAmount - 5);
+        setHealth(getHealth() + heartAmount);
         SoundManager.playSfx("../assets/sfx/cat_eating.wav", 0.0f);
         return true;
     }
 
-    public String giveWater() {
-        int oldHydration = hydration;
-        hydration = clamp(hydration + 25);
+    public boolean hydrate(int hydrateAmount, int heartAmount) {
+        if(hydration >= 100)
+            return false;
+
+        setHydration(getHydration() + hydrateAmount);
+        setEnergy(getEnergy() + hydrateAmount - 5);
+        setHealth(getHealth() + heartAmount);
         SoundManager.playSfx("../assets/sfx/cat_drinking_short.wav", 0.0f);
-        if (hydration == 100 && oldHydration < 100) {
-            return name + " is fully hydrated!";
-        }
-        return "";
+        return true;
     }
 
-    public String giveMedicine(Medication medication) {
-        int oldEnergy = energy;
-        energy = clamp(energy + 30);
+    public boolean giveMedicine(Medicine medicine) {
+        if(!getSickness().equals(medicine.getCureFor()))
+            return false;
+
+        setSickness("");
+        setHealth(getHealth() + 20);;
         SoundManager.playSfx("../assets/sfx/cat_gulp_med.wav", 0.0f);
-        if (energy == 100 && oldEnergy < 100) {
-            if (medication != null) {
-                return name + " took " + medication.getName() + " and is now fully energized!";
-            }
-            return name + " took medicine and is now fully energized!";
-        }
-
-        if (medication != null) {
-            return name + " took " + medication.getName() + ".";
-        }
-        return name + " took some medicine.";
-    }
-
-    
-
-    private int clamp(int value) {
-        return Math.max(0, Math.min(100, value));
+        return true;
     }
 
     public int getHealth() {
@@ -109,8 +99,11 @@ public class Pet implements Serializable {
         this.energy = Math.max(0, Math.min(100, energy));
     }
 
-    public String getCurrentSickness() {
-        return currentSickness;
+    public void setSickness(String sickness) {
+        this.sickness = sickness;
+    }
+    public String getSickness() {
+        return sickness;
     }
 
     public String getSpritePath() {
@@ -139,30 +132,30 @@ public class Pet implements Serializable {
     }
 
     public void decayStats(int amount) {
-        setHunger(Math.max(0, getHunger() - amount * 2));
-        setHydration(Math.max(0, getHydration() - amount));
-        setEnergy(Math.max(0, getEnergy() - amount));
+        setHunger(getHunger() - amount * 2);
+        setHydration(getHydration() - amount);
+        setEnergy(getEnergy() - amount);
 
         // Lose health if thirsty and hungry
         if (getHunger() <= 0 || getHydration() <= 0 || isSick()) {
-            setHealth(Math.max(0, getHealth() - amount * 4));
+            setHealth(getHealth() - amount * 4);
         }
 
         if (!isSick()) {
             sicknessCounter--;
             if (sicknessCounter <= 0) {
-                sicknessCounter = 5;
+                sicknessCounter = 10;
                 if (Math.random() < 0.5) {
                     int index = (int) (Math.random() * POSSIBLE_SICKNESSES.length);
-                    currentSickness = POSSIBLE_SICKNESSES[index];
-                    System.out.println("GOT " + currentSickness);
+                    setSickness(POSSIBLE_SICKNESSES[index]);
+                    System.out.println("GOT " + sickness);
                 }
             }
         }
     }
 
     public boolean isSick() {
-        return currentSickness != null;
+        return sickness != "";
     }
 
     public boolean isSad() {

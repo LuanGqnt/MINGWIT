@@ -7,11 +7,15 @@ public abstract class Item implements Serializable {
     private String name;
     private int value;
     private String description;
+    private String rarity;
+    private String spritePath;
 
-    public Item(String name, int value, String description) {
+    public Item(String name, int value, String description, String rarity, String spritePath) {
         this.name = name;
         this.value = value;
         this.description = description;
+        this.rarity = rarity;
+        this.spritePath = spritePath;
     }
 
     // true if successful, else false
@@ -20,4 +24,6 @@ public abstract class Item implements Serializable {
     public String getName() { return name; }
     public int getValue() { return value; }
     public String getDescription() { return description; }
+    public String getRarity() { return rarity; }
+    public String getSpritePath() { return spritePath; }
 }

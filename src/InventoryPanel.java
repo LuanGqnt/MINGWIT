@@ -327,7 +327,8 @@ public class InventoryPanel extends JPanel {
         // }
 
         int iconSize = 42;
-        g2d.setFont(new Font("SansSerif", Font.BOLD, 11));
+        // g2d.setFont(new Font("SansSerif", Font.BOLD, 11));
+        g2d.setFont(FontManager.pixelFont(Font.BOLD, 11f));
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
@@ -338,8 +339,8 @@ public class InventoryPanel extends JPanel {
                 ItemStack stack = player.getInventorySlot(slotIndex);
                 if (stack != null && stack.getQuantity() > 0) {
                     String spritePath = null;
-                    if (stack.getItem() instanceof Fish fish) {
-                        spritePath = fish.getSpritePath();
+                    if (stack.getItem() != null) {
+                        spritePath = stack.getItem().getSpritePath();
                     }
 
                     BufferedImage sprite = getItemSprite(spritePath);
@@ -360,7 +361,7 @@ public class InventoryPanel extends JPanel {
                     int qtyX = x + slotW - qtyWidth - 6;
                     int qtyY = y + slotH - 5;
 
-                    // Subtle dark shadow behind text so it stays readable over bright fish sprites
+                    // Subtle dark shadow behind text so it stays readable over bright item sprites
                     g2d.setColor(new Color(0, 0, 0, 190));
                     g2d.drawString(qty, qtyX + 1, qtyY + 1);
 
