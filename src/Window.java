@@ -103,7 +103,7 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
             mainContainer.remove(fishingPanel);
         }
 
-        gamePanel = new GamePanel(player, pet);
+        gamePanel = new GamePanel(player, pet, savePanel);
         fishingPanel = new FishingPanel(player);
 
         mainContainer.add(gamePanel, "GAME");

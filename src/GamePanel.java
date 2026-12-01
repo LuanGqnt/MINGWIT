@@ -69,7 +69,7 @@ public class GamePanel extends JPanel {
     private BufferedImage inventoryBagClose;
     private MouseHitbox inventoryBagHitbox;
 
-    public GamePanel(Player player, Pet pet) {
+    public GamePanel(Player player, Pet pet, SavePanel savePanel) {
         this.pet = pet;
 
         setLayout(new BorderLayout());
@@ -145,6 +145,7 @@ public class GamePanel extends JPanel {
 
         homeButton.addActionListener(e -> {
             pet.stopDecay();
+            savePanel.refresh();
             SoundManager.playMusic("../assets/music/main_menu_theme.wav", -10.0f); 
             SceneManager.goTo("SAVES");
         });
