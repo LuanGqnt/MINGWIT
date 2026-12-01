@@ -115,8 +115,7 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 ## 📊 UML Diagram
 ![Project Snapshot](./assets/images/readme/uml_white.png)
 
-<details> 
-<summary> 🗃️ Project Structure</summary>
+## 🗃️ Project Structure
 
 ``` bash
 📁 Mingwit/
@@ -140,11 +139,8 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 📁 src/               — all Java source files for the game
 💾 mingwit_saves.dat  — save data created automatically when you play
 ```
-</details>
 
-
-<details>
-<summary> 📥 Installation </summary>
+## 📥 Installation
 
 Follow the instructions below to get a local copy of **Mingwit** up and running.
 
@@ -152,10 +148,8 @@ Follow the instructions below to get a local copy of **Mingwit** up and running.
    git clone https://github.com/LuanGqnt/MINGWIT.git
    cd MINGWIT
    ```
-</details>
 
-<details>
-<summary> 📝 Prerequisites </summary>
+## 📝 Prerequisites 
 
 - **Java Development Kit (JDK):** Make sure you have a JDK (JDK 17 or higher recommended) installed with `javac` available on your `PATH`.
   - Verify your installation by running:
