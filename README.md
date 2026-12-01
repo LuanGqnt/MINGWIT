@@ -556,11 +556,11 @@ namespace src {
     }
 }
 
-class Serializable {
-    <<interface>>
-    
 class JFrame
 class JPanel
+
+class Serializable {
+    <<interface>>
 }
 
 Window --|> JFrame
