@@ -18,6 +18,10 @@ public class Fish extends Item {
         return pet.feed(feedAmount, this.value);
     }
 
+    public int getFeedAmount() {
+        return feedAmount;
+    }
+
     public static Fish rollRandomFish() {
         int roll = random.nextInt(100); // 0 to 99
 

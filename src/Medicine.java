@@ -16,9 +16,6 @@ public class Medicine extends Item {
 
     @Override 
     public boolean use(Pet pet) {
-        System.out.println(pet.getSickness().trim());
-        System.out.println(getCureFor().trim());
-        System.out.println(pet.getSickness().equals(getCureFor()));
         return pet.giveMedicine(this);
     }
 

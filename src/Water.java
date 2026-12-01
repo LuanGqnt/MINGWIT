@@ -14,6 +14,10 @@ public class Water extends Item {
         return pet.hydrate(hydrateAmount, this.value);
     }
 
+    public int getHydrateAmount() {
+        return hydrateAmount;
+    }
+
     public static Water rollRandomWater() {
         return new Water("Water", 5, "Uncommon", 15, "Uncommon", "../assets/images/water.png");
     }

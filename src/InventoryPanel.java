@@ -3,8 +3,10 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -37,6 +39,8 @@ public class InventoryPanel extends JPanel {
     private ItemStack selectedStack;
     private List<MouseHitbox> slotHitboxes = new ArrayList<>();
     private int selectedSlotIndex = -1;
+    private int hoveredSlotIndex = -1;
+    private Point cursorPoint = new Point(-1, -1);
     private final Map<String, BufferedImage> itemSpriteCache = new HashMap<>();
 
     private final int startX = 165;
@@ -57,12 +61,12 @@ public class InventoryPanel extends JPanel {
     }
 
     public InventoryPanel(
-            Player player,
-            Pet pet,
-            int rows,
-            int cols,
-            Runnable onInventoryChanged,
-            Runnable onClose
+        Player player,
+        Pet pet,
+        int rows,
+        int cols,
+        Runnable onInventoryChanged,
+        Runnable onClose
     ) {
         this.player = player;
         this.pet = pet;
@@ -90,13 +94,20 @@ public class InventoryPanel extends JPanel {
                 if (!isVisible()) {
                     return;
                 }
+                cursorPoint = e.getPoint();
+                int foundIndex = -1;
                 boolean anyHovered = false;
-                for (MouseHitbox box : slotHitboxes) {
-                    box.updateHover(e.getPoint(), null);
+
+                for (int i = 0; i < slotHitboxes.size(); i++) {
+                    MouseHitbox box = slotHitboxes.get(i);
+                    box.updateHover(cursorPoint, null);
                     if (box.isHovering()) {
+                        foundIndex = i;
                         anyHovered = true;
                     }
                 }
+
+                hoveredSlotIndex = foundIndex;
                 setCursor(Cursor.getPredefinedCursor(
                     anyHovered ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR
                 ));
@@ -108,17 +119,22 @@ public class InventoryPanel extends JPanel {
                 for (MouseHitbox box : slotHitboxes) {
                     box.clearHover(InventoryPanel.this);
                 }
+                hoveredSlotIndex = -1;
                 setCursor(Cursor.getDefaultCursor());
                 repaint();
             }
 
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
                 if (!isVisible()) {
                     return;
                 }
-                for (MouseHitbox box : slotHitboxes) {
-                    if (box.handleClick(e.getPoint())) {
+                cursorPoint = e.getPoint();
+                for (int i = 0; i < slotHitboxes.size(); i++) {
+                    MouseHitbox box = slotHitboxes.get(i);
+                    box.updateHover(cursorPoint, null);
+                    if (box.handleClick(cursorPoint)) {
+                        hoveredSlotIndex = i;
                         repaint();
                         break;
                     }
@@ -175,6 +191,7 @@ public class InventoryPanel extends JPanel {
     private void closeClicked() {
         SoundManager.playSfx("../assets/sfx/button_click.wav", 0f);
         selectedSlotIndex = -1;
+        hoveredSlotIndex = -1;
         selectedStack = null;
         setCursor(Cursor.getDefaultCursor());
 
@@ -263,7 +280,7 @@ public class InventoryPanel extends JPanel {
             return itemSpriteCache.get(spritePath);
         }
         BufferedImage img = SpriteLoader.loadImage(spritePath);
-        itemSpriteCache.put(spritePath, img); // cache even if null to avoid repeated disk misses
+        itemSpriteCache.put(spritePath, img);
         return img;
     }
 
@@ -290,15 +307,15 @@ public class InventoryPanel extends JPanel {
             button.setHorizontalTextPosition(JButton.CENTER);
             button.setVerticalTextPosition(JButton.CENTER);
 
-            button.addMouseListener(new java.awt.event.MouseAdapter() {
+            button.addMouseListener(new MouseAdapter() {
                 @Override
-                public void mouseEntered(java.awt.event.MouseEvent e) {
+                public void mouseEntered(MouseEvent e) {
                     button.setIcon(hoverIcon);
                     SoundManager.playSfx("../assets/sfx/button_hover.wav", 0f);
                 }
 
                 @Override
-                public void mouseExited(java.awt.event.MouseEvent e) {
+                public void mouseExited(MouseEvent e) {
                     button.setIcon(normalIcon);
                 }
             });
@@ -306,6 +323,119 @@ public class InventoryPanel extends JPanel {
 
         return button;
     }
+
+    private List<String> buildTooltipLines(Item item) {
+        List<String> lines = new ArrayList<>();
+        if (item == null) {
+            return lines;
+        }
+
+        String name = item.getName() != null ? item.getName() : "Unknown Item";
+        String rarity = item.getRarity() != null ? item.getRarity() : "Common";
+        String description = item.getDescription() != null ? item.getDescription() : "";
+
+        lines.add(name + " [" + rarity + "]");
+        if (!description.isBlank()) {
+            lines.add(description);
+        }
+
+        if (item instanceof Fish fish) {
+            lines.add("Feed: +" + fish.getFeedAmount());
+        } else if (item instanceof Water water) {
+            lines.add("Hydration: +" + water.getHydrateAmount());
+        } else if (item instanceof Medicine medicine) {
+            String cure = medicine.getCureFor();
+            lines.add("Cure: " + (cure != null && !cure.isBlank() ? cure : "None"));
+        }
+
+        return lines;
+    }
+
+    private void drawHoverTooltip(Graphics2D g2d) {
+    if (!isVisible() || hoveredSlotIndex < 0 || hoveredSlotIndex >= rows * cols) {
+        return;
+    }
+    if (cursorPoint.x < 0 || cursorPoint.y < 0) {
+        return;
+    }
+
+    ItemStack stack = player.getInventorySlot(hoveredSlotIndex);
+    if (stack == null || stack.getQuantity() <= 0 || stack.getItem() == null) {
+        return;
+    }
+
+    List<String> lines = buildTooltipLines(stack.getItem());
+    if (lines.isEmpty()) {
+        return;
+    }
+
+    Font prevFont = g2d.getFont();
+    Font titleFont = FontManager.pixelFont(Font.BOLD, 12f);
+    Font bodyFont = FontManager.pixelFont(Font.PLAIN, 11f);
+
+    g2d.setFont(titleFont);
+    FontMetrics titleFm = g2d.getFontMetrics();
+    g2d.setFont(bodyFont);
+    FontMetrics bodyFm = g2d.getFontMetrics();
+
+    int maxTextW = titleFm.stringWidth(lines.get(0));
+    int totalTextH = titleFm.getHeight();
+
+    for (int i = 1; i < lines.size(); i++) {
+        maxTextW = Math.max(maxTextW, bodyFm.stringWidth(lines.get(i)));
+        totalTextH += bodyFm.getHeight() + 3;
+    }
+
+    int padX = 10;
+    int padY = 8;
+    int boxW = maxTextW + padX * 2;
+    int boxH = totalTextH + padY * 2;
+
+    int boxX = cursorPoint.x + 14;
+    int boxY = cursorPoint.y + 14;
+
+    if (boxX + boxW > getWidth() - 6) {
+        boxX = cursorPoint.x - boxW - 10;
+    }
+    if (boxY + boxH > getHeight() - 6) {
+        boxY = cursorPoint.y - boxH - 10;
+    }
+    boxX = Math.max(6, boxX);
+    boxY = Math.max(6, boxY);
+
+    // Drop shadow + rich brown card + warm trim
+    g2d.setColor(new Color(24, 12, 6, 150));
+    g2d.fillRoundRect(boxX + 3, boxY + 3, boxW, boxH, 8, 8);
+
+    g2d.setColor(new Color(58, 35, 22, 240));
+    g2d.fillRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+    g2d.setColor(new Color(168, 122, 82, 210));
+    g2d.drawRoundRect(boxX, boxY, boxW, boxH, 8, 8);
+
+    int textX = boxX + padX;
+    int currentY = boxY + padY + titleFm.getAscent();
+
+    g2d.setFont(titleFont);
+    g2d.setColor(new Color(255, 224, 150));
+    g2d.drawString(lines.get(0), textX, currentY);
+
+    g2d.setFont(bodyFont);
+    for (int i = 1; i < lines.size(); i++) {
+        currentY += bodyFm.getHeight() + 3;
+        String line = lines.get(i);
+        if (line.startsWith("Feed:") || line.startsWith("Hydration:")) {
+            g2d.setColor(new Color(162, 242, 178));
+        } else if (line.startsWith("Cures:")) {
+            g2d.setColor(new Color(255, 165, 145));
+        } else {
+            g2d.setColor(new Color(245, 232, 212));
+        }
+        g2d.drawString(line, textX, currentY);
+    }
+
+    g2d.setFont(prevFont);
+}
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -315,6 +445,9 @@ public class InventoryPanel extends JPanel {
         int inventoryWidth = getWidth();
         int inventoryHeight = getHeight();
 
+        g2d.setColor(new Color(0, 0, 0, 140));
+        g2d.fillRect(0, 0, getWidth(), getHeight());
+
         if (bgSprite != null) {
             g2d.drawImage(bgSprite, 0, 0, inventoryWidth, inventoryHeight, this);
         }
@@ -322,12 +455,7 @@ public class InventoryPanel extends JPanel {
             g2d.drawImage(inventorySlotsSprite, 0, 0, inventoryWidth, inventoryHeight, this);
         }
 
-        // for (MouseHitbox box : slotHitboxes) {
-        //     box.drawDebug(g2d);
-        // }
-
         int iconSize = 42;
-        // g2d.setFont(new Font("SansSerif", Font.BOLD, 11));
         g2d.setFont(FontManager.pixelFont(Font.BOLD, 11f));
 
         for (int row = 0; row < rows; row++) {
@@ -349,7 +477,6 @@ public class InventoryPanel extends JPanel {
                         int iconY = y + 5;
                         g2d.drawImage(sprite, iconX, iconY, iconSize, iconSize, this);
                     } else {
-                        // Fallback label if sprite is missing
                         String name = stack.getItem().getName();
                         g2d.setColor(Color.WHITE);
                         int nameWidth = g2d.getFontMetrics().stringWidth(name);
@@ -361,7 +488,6 @@ public class InventoryPanel extends JPanel {
                     int qtyX = x + slotW - qtyWidth - 6;
                     int qtyY = y + slotH - 5;
 
-                    // Subtle dark shadow behind text so it stays readable over bright item sprites
                     g2d.setColor(new Color(0, 0, 0, 190));
                     g2d.drawString(qty, qtyX + 1, qtyY + 1);
 
@@ -375,5 +501,7 @@ public class InventoryPanel extends JPanel {
                 }
             }
         }
+
+        drawHoverTooltip(g2d);
     }
 }

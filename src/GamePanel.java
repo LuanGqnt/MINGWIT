@@ -32,8 +32,7 @@ class HudStatSprites {
 }
 
 public class GamePanel extends JPanel {
-
-    private Player player;
+    
     private Pet pet;
     private SpriteAnimation catAnimation;
     private SpriteAnimation sadCatAnimation;
@@ -57,7 +56,6 @@ public class GamePanel extends JPanel {
     private MouseHitbox inventoryBagHitbox;
 
     public GamePanel(Player player, Pet pet) {
-        this.player = player;
         this.pet = pet;
 
         setLayout(new BorderLayout());
