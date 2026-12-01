@@ -1,4 +1,4 @@
-![Project Banner](./assets/images/banner_mingwit.gif)
+![Project Banner](./assets/images/readme/banner_mingwit.gif)
 
 # 🐟 MINGWIT
 
@@ -20,10 +20,44 @@ A Java-based virtual pet game that turns everyday pet care into a fun, interacti
 
 - Follow the instructions below to get a local copy of **Mingwit** up and running.
 
+### Windows Command Prompt (`cmd.exe`)
+   ```cmd
+   cd src
+   dir /s /b *.java > sources.txt && javac -d out @sources.txt && del sources.txt
+   java -cp out Mingwit
+   ```
+
+#### One-Liner (Compile & Run)
+```cmd
+cd src && dir /s /b *.java > sources.txt && javac -d out @sources.txt && del sources.txt && java -cp out Mingwit
+```
+
+---
+
+### Windows PowerShell
+   ```powershell
+   cd src
+   javac -d out (Get-ChildItem -Path . -Filter *.java -Recurse).FullName
+   java -cp out Mingwit
+   ```
+
+#### One-Liner (Compile & Run)
+```powershell
+cd src; javac -d out (Get-ChildItem -Path . -Filter *.java -Recurse).FullName; if ($?) { java -cp out Mingwit }
+```
+
+---
+
+### macOS / Linux (`bash` / `zsh`)
+   ```bash
+   cd src/
+   javac -d out $(find . -name "*.java")
+   java -cp out Mingwit
+   ```
+
+#### One-Liner (Compile & Run)
 ```bash
-cd src/
-javac *.java
-java Mingwit
+cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 ```
 
 ## 🎮 Sample Gameplay
@@ -55,29 +89,13 @@ java Mingwit
 │   └── 📁 sfx/
 ├── 📁 src/
 │   ├── ☕ Mingwit.java
-│   ├── ☕ Window.java
-│   ├── ☕ SceneManager.java
-│   ├── ☕ MainMenuPanel.java
-│   ├── ☕ SavePanel.java
-│   ├── ☕ PetCreationPanel.java
-│   ├── ☕ GamePanel.java
-│   ├── ☕ FishingPanel.java
-│   ├── ☕ InventoryPanel.java
-│   ├── ☕ SettingsPanel.java
-│   ├── ☕ Player.java
-│   ├── ☕ Pet.java
-│   ├── ☕ Item.java
-│   ├── ☕ Fish.java
-│   ├── ☕ Medication.java
-│   ├── ☕ ItemStack.java
-│   ├── ☕ SaveFile.java
-│   ├── ☕ SaveStorage.java
-│   ├── ☕ SoundManager.java
-│   ├── ☕ SpriteLoader.java
-│   ├── ☕ SpriteAnimation.java
-│   └── ☕ MouseHitbox.java
+│   ├── 📁 model/
+│   ├── 📁 panel/
+│   └── 📁 util/
 ├── 📄 .gitignore
 ├── 📄 CODEOWNERS
+├── 🖼️ icon.png
+├── 💾 mingwit_saves.dat 
 ├── 📄 README.md
 └── 🖼️ UML Diagram.png
 
@@ -89,19 +107,35 @@ java Mingwit
 
 
 <details>
-<summary> 📥 Installation </summary> 
+<summary> 📥 Installation </summary>
+
+Follow the instructions below to get a local copy of **Mingwit** up and running.
+
+   ```bash
+   git clone https://github.com/LuanGqnt/MINGWIT.git
+   cd MINGWIT
+   ```
 </details>
 
 <details>
 <summary> 📝 Prerequisites </summary>
+
+- **Java Development Kit (JDK):** Make sure you have a JDK (JDK 17 or higher recommended) installed with `javac` available on your `PATH`.
+  - Verify your installation by running:
+    ```bash
+    javac --version
+    ```
+  - If not installed, download a JDK such as [Eclipse Temurin (Adoptium)](https://adoptium.net/) or install via Homebrew on macOS (`brew install --cask temurin`).
+
 </details>
+
 
 
 ## 👥  Team
 
 | <h1 align="center">  🤖 Androids</h1> |
 |--| 
-![Project Screenshot](./assets/images/team.jpg)
+![Project Screenshot](./assets/images/readme/team.jpg)
 
 <table align="center">
   <tr>
@@ -130,7 +164,7 @@ java Mingwit
 </table>
 
 <p align="center">
-  <img src="./assets/images/gif-pasabog.gif" width="100%" alt="Project Banner">
+  <img src="./assets/images/readme/gif-pasabog.gif" width="100%" alt="Project Banner">
 </p>
 
 ## 🙏 Acknowledgments
