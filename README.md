@@ -12,7 +12,6 @@ A Java-based virtual pet game that turns everyday pet care into a fun, interacti
 - 🍗 **Food & Water Tracker** – Record what and how much your pet eats and drinks, compared against daily targets.
 - 💊 **Medication Tracker** – Add medications with dosage, doses per day, and treatment duration. Mark them as completed.
 - 📋 **Daily Care Checklist** – See which care tasks are still pending for the day.
-- 🗂️ **Care History** – Review previous food, water, and medication records.
 - 🎣 **Mini Fishing Game** – Reel in fish of different rarities to earn points.
 - 📥 **Save & Load** – Progress is saved locally; no internet connection require.
 
@@ -61,6 +60,44 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 ```
 
 ## 🎮 Sample Gameplay
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/main_menu.png" width="100%" alt="Menu">
+      <br>
+      <strong>Menu</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/pet_create.png" width="100%" alt="Screenshot 2">
+      <br>
+      <strong>Create Pet</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/sick.png" width="100%" alt="Screenshot 3">
+      <br>
+      <strong>Pet Home</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/inventory.png" width="100%" alt="Screenshot 4">
+      <br>
+      <strong>Inventory</strong>
+    </td>
+  </tr>
+    <tr>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/fishing_game.png" width="100%" alt="Screenshot 5">
+      <br>
+      <strong>Fishing Game</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/images/readme/checklist.png" width="100%" alt="Screenshot 6">
+      <br>
+      <strong>Checklist</strong>
+    </td>
+  </tr>
+</table>
 
 ## ☕ Java and OOP Concepts Used
 
@@ -76,7 +113,7 @@ cd src/ && javac -d out $(find . -name "*.java") && java -cp out Mingwit
 | 	🗃️ **Arrays / Data Handling** | Mingwit uses arrays for fixed-size data and collections for data that changes size. Arrays include `SaveFile[]` saves, which holds the save slots, `JButton[]` `slotButtons` in `SavePanel`, and `BufferedImage[] frames` in `SpriteAnimation`, which stores animation frames. Collections include the player's inventory, a `List<ItemStack>`, and `List<MouseHitbox> slotHitboxes` for the clickable inventory slots. `InventoryPanel` also keeps a `Map<String, BufferedImage> itemSpriteCache`, so item images load once and are reused. Game data is kept between sessions by saving the `SaveFile` array through `SaveStorage`. |
 
 ## 📊 UML Diagram
-
+![Project Snapshot](./assets/images/readme/uml_diagram.png)
 
 <details> 
 <summary> 🗃️ Project Structure</summary>
