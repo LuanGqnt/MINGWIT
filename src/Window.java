@@ -1,7 +1,9 @@
 import java.awt.CardLayout;
-import javax.swing.Timer;
+import java.awt.Taskbar;
+import java.awt.image.BufferedImage;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 public class Window extends JFrame implements MainMenuPanel.MenuListener {
 
@@ -22,6 +24,7 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        applyAppIcon("../icon.png");
 
         cardLayout = new CardLayout();
         mainContainer = new JPanel(cardLayout);
@@ -35,7 +38,13 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         savePanel = new SavePanel(
                 saves,
                 this::onSlotSelected,
-                () -> SceneManager.goTo("MENU"));
+                () -> SceneManager.goTo("MENU"),
+                slotIndex -> {
+                    if (saves != null && slotIndex >= 0 && slotIndex < saves.length) {
+                        saves[slotIndex] = null;
+                        SaveStorage.saveAll(saves);
+                    }
+                });
 
         petCreationPanel = new PetCreationPanel(
                 this::onPetCreated,
@@ -61,6 +70,22 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         });
     }
 
+    private void applyAppIcon(String iconPath) {
+        BufferedImage appIcon = SpriteLoader.loadImage(iconPath);
+        if (appIcon == null) {
+            return;
+        }
+
+        setIconImage(appIcon);
+
+        if (Taskbar.isTaskbarSupported()) {
+            Taskbar taskbar = Taskbar.getTaskbar();
+            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                taskbar.setIconImage(appIcon);
+            }
+        }
+    }
+
     @Override
     public void onPlayClicked() {
         savePanel.refresh();
@@ -70,7 +95,6 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
     @Override
     public void onSettingsClicked() {
         SceneManager.goTo("SETTINGS");
-
     }
 
     private void onSlotSelected(int slotIndex) {
@@ -121,5 +145,4 @@ public class Window extends JFrame implements MainMenuPanel.MenuListener {
         autosaveTimer = new Timer(10_000, e -> SaveStorage.saveAll(saves));
         autosaveTimer.start();
     }
-
 }
